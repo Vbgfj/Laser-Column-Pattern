@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>فرد عمود النقشة v3.5</title>
+<title>فرد عمود النقشة v3.6</title>
 <style>
 :root{--bg:#e9edf1;--surface:#fff;--surface2:#f2f5f8;--ink:#16232e;--muted:#52636f;--line:#cfd9e1;--steel:#16324a;--steel2:#1f4a6b;--accent:#e86a17;--accent-ink:#fff;--ok:#177245;--warn-bg:#fff4e0;--warn-line:#e8b34b;--warn-ink:#6b4a00;--bad-bg:#fdecea;--bad-line:#d9534f;--bad-ink:#7a1f1c;--sheet:#fbfcfd;--sheet-line:#8fa3b3;--radius:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#10161c;--surface:#18222b;--surface2:#1e2a35;--ink:#e8eef3;--muted:#a7bac8;--line:#2c3c49;--steel:#8fc0e4;--steel2:#a8cbe6;--accent:#f07d2b;--ok:#4cc38a;--warn-bg:#3a2f14;--warn-line:#a87f24;--warn-ink:#f2d492;--bad-bg:#3d1d1b;--bad-line:#b04a45;--bad-ink:#f3b8b4;--sheet:#141d25;--sheet-line:#4a6072}}
@@ -119,7 +119,7 @@ details.panel .details-body{padding:0 18px 20px}
 </head>
 <body>
 <div class="wrap">
-<h1>فرد عمود النقشة <span class="num">v3.5</span></h1>
+<h1>فرد عمود النقشة <span class="num">v3.6</span></h1>
 <p class="lead">اكتب مقاسات العمود، شوفه بيلف قدامك، وبعدين نزّل ملف القص. النقشة الأصلية متصلة على العمود كله والنجوم بتكمل بين اللوحات.</p>
 <nav class="stepsbar no-print" aria-label="خطوات البرنامج">
 <button type="button" data-goto="step1"><span class="step-num">١</span>المقاسات</button>
@@ -159,7 +159,7 @@ details.panel .details-body{padding:0 18px 20px}
 </div>
 <div class="field">
 <label for="ringH">ارتفاع الدورية (الحتة)</label>
-<div class="inrow" id="row-ringH"><input id="ringH" type="text" inputmode="decimal" value="147" autocomplete="off"><span class="unit">سم</span></div>
+<div class="inrow" id="row-ringH"><input id="ringH" type="text" inputmode="decimal" value="147" autocomplete="off" aria-describedby="err-ringH"><span class="unit">سم</span></div>
 <p class="help">المضبوط 147 سم عشان الحتة تستغل عرض اللوح المتر ونص ويتبقى هامش أمان. آخر دورية ممكن تبقى أقصر عشان الطول يقفل على القد. <span class="conv" id="conv-ringH"></span></p>
 <p class="ferr" id="err-ringH"></p>
 </div>
@@ -233,7 +233,7 @@ details.panel .details-body{padding:0 18px 20px}
 <div class="card"><h3>لوحة واحدة DXF / SVG</h3><p>اللوحة المختارة في المعاينة فوق، لوحدها. تنفع للتجربة أو إعادة قطعة.</p><button type="button" id="dlPieceDxf">نزّل اللوحة المختارة DXF (يفتح سوليد وأوتوكاد)</button><button type="button" id="dlPieceSvg">نزّل اللوحة المختارة SVG</button></div>
 <div class="card"><h3>كل اللوحات SVG</h3><p>رسم كل اللوحات في ملف واحد للمعاينة والمراجعة على الشاشة.</p><button type="button" id="dlAllSvg">نزّل كل اللوحات SVG</button></div>
 <div class="card"><h3>قائمة القص CSV</h3><p>جدول اللوحات والهلالات بالأرقام، يفتح في Excel.</p><button type="button" id="dlCsv">نزّل قائمة القص CSV</button></div>
-<div class="card"><h3>نموذج 3D للسوليد</h3><p>العمود كله مجسّم بالألوان بصيغة 3MF، النقشة فتحات حقيقية في الصاج والهلالات بلون مختلف. للعرض والمراجعة على السوليد، مش للقص.</p><button type="button" class="primary" id="dlModel3d">نزّل نموذج 3D للسوليد</button></div>
+<div class="card"><h3>نموذج 3D للسوليد</h3><p>العمود كله مجسّم بالألوان بصيغة 3MF، النقشة فتحات حقيقية على كنتورات ملف القص نفسها والهلالات بلون مختلف، وكل لوحة جسم مقفول. <b>نموذج عرض بس: مش للقياس ولا للقص.</b></p><button type="button" class="primary" id="dlModel3d">نزّل نموذج 3D للسوليد</button></div>
 <div class="card"><h3>استيراد نقشة تانية</h3><p>لو عندك وحدة نقشة DXF أو SVG بخطوط مقفولة، حمّلها هنا بدل النقشة الأصلية.</p><button type="button" id="importBtn">استيراد نقشة DXF / SVG</button><button type="button" id="resetPatternBtn" class="btn-small" disabled>رجوع للنقشة الأصلية</button><input type="file" id="patternFile" accept=".dxf,.svg" hidden><p class="status" id="patternStatus">النقشة الحالية: النقشة الأصلية.</p></div>
 </div>
 <div id="dlStatus" class="dlstatus" role="status" aria-live="polite"></div>
@@ -274,7 +274,7 @@ details.panel .details-body{padding:0 18px 20px}
 </div>
 </details>
 <details class="panel" aria-label="أرقام زيادة"><summary>أرقام زيادة لو عاوز تعرفها</summary><div class="details-body"><div class="stats" id="stats"></div></div></details>
-<footer class="app-footer">فرد عمود النقشة <span class="num">v3.5</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
+<footer class="app-footer">فرد عمود النقشة <span class="num">v3.6</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
 </div>
 
 <script>
@@ -1071,7 +1071,7 @@ function computeHilals(model){
   return {bands: bands, pieces: pieces, sheets: sheets, warnings: warnings};
 }
 
-/* ===== Edge sliver filter (v3.5) =====
+/* ===== Edge sliver filter (v3.6) =====
    A hole clipped by a panel edge can leave a tiny fragment contour at
    the edge (a few mm across, effective width 2*area/perimeter under
    1.5 mm on 3 mm sheet): the laser pierce burns it ragged. Drop those
@@ -5418,9 +5418,9 @@ function parseSvg(text){
 
 /* ================= Events ================= */
 
-/* ===== v3.5 input / validation / download layer ===== */
+/* ===== v3.6 input / validation / download layer ===== */
 var UNIT_FACTOR = {mm:1, cm:10, m:1000};
-var FIELD_LABEL = {dBot:"قطر العمود من تحت", dTop:"قطر العمود من فوق", len:"طول العمود", tilt:"زاوية ميل العمود عن الرأسي"};
+var FIELD_LABEL = {dBot:"قطر العمود من تحت", dTop:"قطر العمود من فوق", len:"طول العمود", tilt:"زاوية ميل العمود عن الرأسي", ringH:"ارتفاع الدورية (الحتة)"};
 var confirmedSig = "";
 var exampleMode = false;
 var trialAcked = false;
@@ -5459,20 +5459,21 @@ function readInputs(){
 
 function validateMain(inp){
   var errors = {}, confirms = [];
-  ["dBot","dTop","len","tilt"].forEach(function(id){
+  ["dBot","dTop","len","tilt","ringH"].forEach(function(id){
     var raw = $(id).value.trim();
-    if (raw === "") errors[id] = FIELD_LABEL[id] + " ناقص — اكتبه الأول.";
-    else if (!isFinite(parseNum(raw))) errors[id] = FIELD_LABEL[id] + " مكتوب غلط — اكتب رقم بس، زي 80 أو 1,5.";
+    if (raw === "") errors[id] = FIELD_LABEL[id] + (id === "ringH" ? " ناقص في خطوة المقاسات — اكتبه بالسم، والمعتاد 147." : " ناقص — اكتبه الأول.");
+    else if (!isFinite(parseNum(raw))) errors[id] = FIELD_LABEL[id] + (id === "ringH" ? " مكتوب غلط في خطوة المقاسات — اكتب رقم بس بالسم، زي 147." : " مكتوب غلط — اكتب رقم بس، زي 80 أو 1,5.");
   });
   if (!errors.dBot && !(inp.dBot > 0)) errors.dBot = "قطر العمود من تحت لازم يكون أكبر من صفر.";
   if (!errors.dTop && inp.dTop < 0) errors.dTop = "قطر العمود من فوق ما ينفعش يكون بالسالب.";
   if (!errors.len && !(inp.len > 0)) errors.len = "طول العمود لازم يكون أكبر من صفر.";
+  if (!errors.ringH && !(inp.ringH > 0)) errors.ringH = "ارتفاع الدورية (الحتة) في خطوة المقاسات لازم يكون أكبر من صفر، والمعتاد 147 سم.";
   if (!errors.tilt && inp.tilt < 0) errors.tilt = "زاوية ميل العمود عن الرأسي ما ينفعش تبقى سالبة. اكتب مقدار الميل برقم موجب، وصفر يعني عمودي.";
   if (!errors.tilt && inp.tilt > 80) errors.tilt = "زاوية ميل العمود عن الرأسي لازم تكون بين صفر و80 درجة. سيبها صفر لو العمود عمودي.";
   if (!errors.dBot && inp.dBot > 10000) errors.dBot = "قطر العمود من تحت " + fmt(inp.dBot) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
   if (!errors.dTop && inp.dTop > 10000) errors.dTop = "قطر العمود من فوق " + fmt(inp.dTop) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
   if (!errors.len && inp.len > 30000) errors.len = "طول العمود " + fmt(inp.len) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
-  var adv = [["thick","سمك صاج النقشة"],["sheetW","عرض اللوح"],["sheetL","طول اللوح"],["margin","هامش الأمان"],["overlap","زيادة اللحام"],["frame","الشريط السليم"],["unitTarget","مقاس وحدة النقشة"],["gap","الفاصل بين اللوحات"],["hilalWidth","عرض الهلالة"],["hilalLen","طول قطعة الهلالة"],["hilalThick","سمك صاج الهلالات"],["ringH","ارتفاع الدورية"]];
+  var adv = [["thick","سمك صاج النقشة"],["sheetW","عرض اللوح"],["sheetL","طول اللوح"],["margin","هامش الأمان"],["overlap","زيادة اللحام"],["frame","الشريط السليم"],["unitTarget","مقاس وحدة النقشة"],["gap","الفاصل بين اللوحات"],["hilalWidth","عرض الهلالة"],["hilalLen","طول قطعة الهلالة"],["hilalThick","سمك صاج الهلالات"]];
   adv.forEach(function(p){
     if (!isFinite(inp[p[0]])) errors.adv = (errors.adv || "") + p[1] + " في الإعدادات الإضافية مكتوب غلط. ";
   });
@@ -5512,10 +5513,11 @@ function updateConversions(){
 }
 
 function showFieldErrors(errors){
-  ["dBot","dTop","len","tilt"].forEach(function(id){
-    var e = $("err-" + id), row = $("row-" + id);
+  ["dBot","dTop","len","tilt","ringH"].forEach(function(id){
+    var e = $("err-" + id), row = $("row-" + id), input = $(id);
     if (e){ e.textContent = errors[id] || ""; e.className = "ferr" + (errors[id] ? " show" : ""); }
     if (row) row.className = "inrow" + (errors[id] ? " bad" : "");
+    if (input && input.setAttribute) input.setAttribute("aria-invalid", errors[id] ? "true" : "false");
   });
 }
 function setDlEnabled(ok){
@@ -5686,13 +5688,18 @@ function gateFull(label, fn){
   $("fcTrial").addEventListener("click", function(){ box.style.display = "none"; exportTrialDxf(); });
 }
 
-/* ===== 3D model export (3MF, coloured) =====
-   The whole column as a coloured mesh SolidWorks can open for viewing:
-   real pattern openings cut through a shell of the entered sheet
-   thickness, crescent bands in a second colour. The surface is
-   rasterised on a coarse grid (15 mm and up on big columns) in panel space (scanline against the
-   same hole contours as the cut file), so hole edges are stepped by
-   up to one grid cell — a viewing model, never a cutting file.
+/* ===== 3D model export (3MF, coloured, watertight) =====
+   The whole column as a coloured mesh SolidWorks can open for viewing.
+   Each panel is its own closed solid: the flat panel rectangle with
+   the SAME hole contours as the cut file (same field, same clipping,
+   same sliver filter) is triangulated with a constrained Delaunay
+   triangulation that forces every contour edge into the mesh, then
+   extruded to a shell of the entered sheet thickness (outer surface,
+   inner surface, hole walls, boundary walls). No raster grid decides
+   where a hole edge falls; a coarse jittered point grid only breaks
+   up large triangles so the curved surface facets smoothly.
+   Crescent bands are closed rings in a second colour.
+   This is a viewing model only: not for measuring, not for cutting.
    3MF carries millimetre units and per-triangle material colours. */
 function crc32Bytes(bytes){
   var table = crc32Bytes.table;
@@ -5710,7 +5717,6 @@ function crc32Bytes(bytes){
   return (crc ^ 0xFFFFFFFF) >>> 0;
 }
 function zipStore(entries){
-  // entries: [{name, bytes:Uint8Array}] stored (no compression)
   var chunks = [], central = [], offset = 0;
   function u16(v){ return [v & 255, (v >>> 8) & 255]; }
   function u32(v){ return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
@@ -5740,11 +5746,361 @@ function zipStore(entries){
   chunks.forEach(function(c){ out.set(c, pos); pos += c.length; });
   return out;
 }
+function cross2(a, b, c){
+  return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+}
+function subdivideRing(poly, maxSeg){
+  var out = [], n = poly.length, i, j;
+  for (i = 0; i < n; i++){
+    var a = poly[i], b = poly[(i+1)%n];
+    out.push(a);
+    var d = Math.hypot(b[0]-a[0], b[1]-a[1]);
+    var k = Math.floor(d / maxSeg);
+    for (j = 1; j <= k; j++)
+      out.push([a[0] + (b[0]-a[0])*j/(k+1), a[1] + (b[1]-a[1])*j/(k+1)]);
+  }
+  return out;
+}
+/* Triangulate rectangle [0..W]x[0..H] minus hole polygons.
+   Returns {pts, tris, outerRing, holeRings, failed} where every
+   contour segment is an edge of the triangulation (constrained
+   Delaunay: Bowyer-Watson insertion + Anglada edge flipping).
+   The domain is grown by eps so holes clipped at a panel edge become
+   enclosed holes with a hairline web instead of open notches. */
+function triangulatePanel(W, H, holesIn){
+  var eps = 0.25, grid = 90, maxSeg = 90;
+  var pts = [], ptKey = {};
+  function addPt(p){
+    var k = Math.round(p[0]*100) + "," + Math.round(p[1]*100);
+    var id = ptKey[k];
+    if (id === undefined){ id = pts.length; pts.push(p); ptKey[k] = id; }
+    return id;
+  }
+  var constraints = [], constraintSet = {};
+  function addRing(poly){
+    var ids = subdivideRing(poly, maxSeg).map(addPt), ring = [], i;
+    for (i = 0; i < ids.length; i++)
+      if (!ring.length || ring[ring.length-1] !== ids[i]) ring.push(ids[i]);
+    if (ring.length > 1 && ring[0] === ring[ring.length-1]) ring.pop();
+    for (i = 0; i < ring.length; i++){
+      var a = ring[i], b = ring[(i+1)%ring.length];
+      if (a === b) continue;
+      var k = Math.min(a,b) + "_" + Math.max(a,b);
+      if (!constraintSet[k]){ constraintSet[k] = 1; constraints.push([a,b]); }
+    }
+    return ring;
+  }
+  var outerRing = addRing([[-eps,-eps],[W+eps,-eps],[W+eps,H+eps],[-eps,H+eps]]);
+  var holeRings = holesIn.map(addRing).filter(function(r){ return r.length >= 3; });
+  /* jittered interior points, kept away from contour segments */
+  var segBuckets = {}, BS = 60;
+  function bucketKey(x, y){ return Math.floor(x/BS) + "," + Math.floor(y/BS); }
+  constraints.forEach(function(ab){
+    var A = pts[ab[0]], B = pts[ab[1]];
+    var steps = Math.ceil(Math.hypot(B[0]-A[0], B[1]-A[1]) / BS) + 1, i;
+    for (i = 0; i <= steps; i++){
+      var k = bucketKey(A[0] + (B[0]-A[0])*i/steps, A[1] + (B[1]-A[1])*i/steps);
+      (segBuckets[k] = segBuckets[k] || []).push(ab);
+    }
+  });
+  function distToSeg(p, a, b){
+    var vx = b[0]-a[0], vy = b[1]-a[1], L2 = vx*vx + vy*vy || 1;
+    var t = ((p[0]-a[0])*vx + (p[1]-a[1])*vy) / L2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0]-(a[0]+t*vx), p[1]-(a[1]+t*vy));
+  }
+  var seed = 12345;
+  function rand(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
+  var gx, gy, dx, dy;
+  for (gx = grid/2; gx < W; gx += grid) for (gy = grid/2; gy < H; gy += grid){
+    var p = [gx + (rand()-0.5)*grid*0.3, gy + (rand()-0.5)*grid*0.3], ok = true;
+    for (dx = -1; dx <= 1 && ok; dx++) for (dy = -1; dy <= 1 && ok; dy++){
+      var list = segBuckets[bucketKey(p[0]+dx*BS, p[1]+dy*BS)] || [];
+      for (var li = 0; li < list.length; li++)
+        if (distToSeg(p, pts[list[li][0]], pts[list[li][1]]) < 2){ ok = false; break; }
+    }
+    if (ok) addPt(p);
+  }
+  var nReal = pts.length;
+  var M = Math.max(W, H)*20 + 1000, s0 = pts.length;
+  pts.push([-M,-M], [M,-M], [0,M]);
+  var tris = [[s0, s0+1, s0+2]], neigh = [[-1,-1,-1]], dead = [false];
+  function incircle(t, p){
+    var a = pts[t[0]], b = pts[t[1]], c = pts[t[2]];
+    var ax = a[0]-p[0], ay = a[1]-p[1], bx = b[0]-p[0], by = b[1]-p[1],
+        cx = c[0]-p[0], cy = c[1]-p[1];
+    var det = (ax*ax+ay*ay)*(bx*cy-cx*by) - (bx*bx+by*by)*(ax*cy-cx*ay) +
+              (cx*cx+cy*cy)*(ax*by-bx*ay);
+    return det > 1e-7;
+  }
+  var lastTri = 0;
+  function locate(p){
+    var t = lastTri, guard, i;
+    for (guard = 0; guard < 10000; guard++){
+      if (dead[t]) break;
+      var tri = tris[t], moved = false;
+      for (i = 0; i < 3; i++){
+        if (cross2(pts[tri[(i+1)%3]], pts[tri[(i+2)%3]], p) < -1e-9){
+          var nb = neigh[t][i];
+          if (nb < 0) return t;
+          t = nb; moved = true; break;
+        }
+      }
+      if (!moved) return t;
+    }
+    for (i = 0; i < tris.length; i++){
+      if (dead[i]) continue;
+      var tr = tris[i];
+      if (cross2(pts[tr[0]], pts[tr[1]], p) >= -1e-9 &&
+          cross2(pts[tr[1]], pts[tr[2]], p) >= -1e-9 &&
+          cross2(pts[tr[2]], pts[tr[0]], p) >= -1e-9) return i;
+    }
+    return 0;
+  }
+  function insertPoint(pi){
+    var p = pts[pi], start = locate(p);
+    var cavity = {}, cavityList = [], stack = [start];
+    while (stack.length){
+      var t = stack.pop();
+      if (cavity[t] || dead[t]) continue;
+      if (!incircle(tris[t], p)) continue;
+      cavity[t] = 1; cavityList.push(t);
+      neigh[t].forEach(function(nb){ if (nb >= 0 && !cavity[nb]) stack.push(nb); });
+    }
+    if (!cavityList.length){ cavity[start] = 1; cavityList.push(start); }
+    var boundary = [];
+    cavityList.forEach(function(t){
+      var tri = tris[t], i;
+      for (i = 0; i < 3; i++){
+        var nb = neigh[t][i];
+        if (nb < 0 || !cavity[nb])
+          boundary.push({a: tri[(i+1)%3], b: tri[(i+2)%3], outside: nb, old: t});
+      }
+    });
+    cavityList.forEach(function(t){ dead[t] = true; });
+    var edgeMap = {};
+    boundary.forEach(function(be){
+      var id = tris.length;
+      tris.push([be.a, be.b, pi]); neigh.push([-1,-1,be.outside]); dead.push(false);
+      if (be.outside >= 0){
+        var on = neigh[be.outside];
+        for (var i = 0; i < 3; i++) if (on[i] === be.old) on[i] = id;
+      }
+      [[be.b, pi, 0], [pi, be.a, 1]].forEach(function(e){
+        var k = Math.min(e[0],e[1]) + "_" + Math.max(e[0],e[1]);
+        if (edgeMap[k]){
+          neigh[id][e[2]] = edgeMap[k][0];
+          neigh[edgeMap[k][0]][edgeMap[k][1]] = id;
+        } else edgeMap[k] = [id, e[2]];
+      });
+      lastTri = id;
+    });
+  }
+  var ii;
+  for (ii = 0; ii < nReal; ii++) insertPoint(ii);
+  /* vertex -> triangles, for walking constraint segments */
+  var vertTris = pts.map(function(){ return {}; });
+  tris.forEach(function(tri, t){
+    if (!dead[t]) tri.forEach(function(v){ vertTris[v][t] = 1; });
+  });
+  function segCross(a, b, c, d){
+    var d1 = cross2(c,d,a), d2 = cross2(c,d,b), d3 = cross2(a,b,c), d4 = cross2(a,b,d);
+    return ((d1>0 && d2<0) || (d1<0 && d2>0)) && ((d3>0 && d4<0) || (d3<0 && d4>0));
+  }
+  function flipEdge(t, slot){
+    var tri = tris[t], c = tri[slot], x = tri[(slot+1)%3], y = tri[(slot+2)%3];
+    var t2 = neigh[t][slot];
+    if (t2 < 0) return false;
+    var slot2 = neigh[t2].indexOf(t);
+    if (slot2 < 0) return false;
+    var d = tris[t2][slot2];
+    var s1 = cross2(pts[c], pts[d], pts[x]), s2 = cross2(pts[c], pts[d], pts[y]);
+    if (!((s1 > 1e-9 && s2 < -1e-9) || (s1 < -1e-9 && s2 > 1e-9))) return false;
+    function extNeighbor(tt, uu, vv){
+      var tr = tris[tt], i;
+      for (i = 0; i < 3; i++){
+        var e1 = tr[(i+1)%3], e2 = tr[(i+2)%3];
+        if ((e1 === uu && e2 === vv) || (e1 === vv && e2 === uu)) return neigh[tt][i];
+      }
+      return -1;
+    }
+    var eCY = extNeighbor(t,c,y), eCX = extNeighbor(t,c,x),
+        eXD = extNeighbor(t2,x,d), eYD = extNeighbor(t2,y,d);
+    var oldT = tris[t].slice(), oldT2 = tris[t2].slice();
+    var A = [c,y,d], B = [c,d,x];
+    if (cross2(pts[A[0]], pts[A[1]], pts[A[2]]) < 0) A = [c,d,y];
+    if (cross2(pts[B[0]], pts[B[1]], pts[B[2]]) < 0) B = [c,x,d];
+    tris[t] = A; tris[t2] = B;
+    function setNeigh(tt, tri, map){
+      neigh[tt] = [0,1,2].map(function(i){
+        var e1 = tri[(i+1)%3], e2 = tri[(i+2)%3];
+        var k = Math.min(e1,e2) + "_" + Math.max(e1,e2);
+        return map[k] !== undefined ? map[k] : -1;
+      });
+    }
+    var mapA = {}, mapB = {};
+    mapA[Math.min(c,y)+"_"+Math.max(c,y)] = eCY;
+    mapA[Math.min(y,d)+"_"+Math.max(y,d)] = eYD;
+    mapA[Math.min(c,d)+"_"+Math.max(c,d)] = t2;
+    mapB[Math.min(c,x)+"_"+Math.max(c,x)] = eCX;
+    mapB[Math.min(x,d)+"_"+Math.max(x,d)] = eXD;
+    mapB[Math.min(c,d)+"_"+Math.max(c,d)] = t;
+    setNeigh(t, A, mapA); setNeigh(t2, B, mapB);
+    [[eCY,t],[eYD,t],[eCX,t2],[eXD,t2]].forEach(function(pair){
+      var e = pair[0], nt = pair[1];
+      if (e >= 0){
+        var on = neigh[e], etr = tris[e], i;
+        for (i = 0; i < 3; i++) if (on[i] === t || on[i] === t2){
+          var e1 = etr[(i+1)%3], e2 = etr[(i+2)%3];
+          if (tris[nt].indexOf(e1) >= 0 && tris[nt].indexOf(e2) >= 0) on[i] = nt;
+        }
+      }
+    });
+    oldT.forEach(function(v){ delete vertTris[v][t]; });
+    oldT2.forEach(function(v){ delete vertTris[v][t2]; });
+    tris[t].forEach(function(v){ vertTris[v][t] = 1; });
+    tris[t2].forEach(function(v){ vertTris[v][t2] = 1; });
+    return true;
+  }
+  function edgeExists(a, b){
+    for (var t in vertTris[a])
+      if (!dead[t] && tris[t].indexOf(b) >= 0) return +t;
+    return -1;
+  }
+  /* split constraints at existing points lying on them */
+  var ptBuckets = {};
+  for (ii = 0; ii < nReal; ii++){
+    var bk = Math.floor(pts[ii][0]/100) + "," + Math.floor(pts[ii][1]/100);
+    (ptBuckets[bk] = ptBuckets[bk] || []).push(ii);
+  }
+  var segQueue = [];
+  constraints.forEach(function(ab){
+    var a = ab[0], b = ab[1], A = pts[a], B = pts[b], mids = [];
+    var x0 = Math.floor(Math.min(A[0],B[0])/100), x1 = Math.floor(Math.max(A[0],B[0])/100);
+    var y0 = Math.floor(Math.min(A[1],B[1])/100), y1 = Math.floor(Math.max(A[1],B[1])/100);
+    var bx, by;
+    for (bx = x0; bx <= x1; bx++) for (by = y0; by <= y1; by++)
+      (ptBuckets[bx+","+by] || []).forEach(function(i){
+        if (i === a || i === b) return;
+        if (Math.abs(cross2(A, B, pts[i])) > 1e-6) return;
+        var dot = (pts[i][0]-A[0])*(pts[i][0]-B[0]) + (pts[i][1]-A[1])*(pts[i][1]-B[1]);
+        if (dot < 0) mids.push(i);
+      });
+    mids.sort(function(p, q){
+      return Math.hypot(pts[p][0]-A[0], pts[p][1]-A[1]) -
+             Math.hypot(pts[q][0]-A[0], pts[q][1]-A[1]);
+    });
+    var prev = a;
+    mids.forEach(function(mid){ segQueue.push([prev, mid]); prev = mid; });
+    segQueue.push([prev, b]);
+  });
+  var failed = 0;
+  while (segQueue.length){
+    var ab2 = segQueue.shift(), a2 = ab2[0], b2 = ab2[1];
+    if (edgeExists(a2, b2) >= 0) continue;
+    var cur = -1;
+    for (var t0 in vertTris[a2]){
+      if (dead[t0]) continue;
+      var tri0 = tris[t0], idx0 = tri0.indexOf(a2);
+      var o1 = tri0[(idx0+1)%3], o2 = tri0[(idx0+2)%3];
+      if (cross2(pts[a2], pts[o1], pts[b2]) >= -1e-9 &&
+          cross2(pts[a2], pts[b2], pts[o2]) >= -1e-9){ cur = +t0; break; }
+    }
+    if (cur < 0){ failed++; continue; }
+    var crossed = [], guard = 0, splitAt = -1, prevTri = -1;
+    while (tris[cur].indexOf(b2) < 0 && guard++ < 10000){
+      var tri = tris[cur], advanced = false, i2;
+      for (i2 = 0; i2 < 3; i2++){
+        var u = tri[(i2+1)%3], v = tri[(i2+2)%3];
+        if (u === a2 || v === a2) continue;
+        if (segCross(pts[a2], pts[b2], pts[u], pts[v])){
+          var nb = neigh[cur][i2];
+          if (nb === prevTri) continue;
+          crossed.push([u, v]);
+          if (nb < 0){ advanced = false; break; }
+          prevTri = cur; cur = nb; advanced = true; break;
+        }
+        [u, v].forEach(function(w){
+          if (w !== a2 && w !== b2 && Math.abs(cross2(pts[a2], pts[b2], pts[w])) < 1e-7){
+            var dot = (pts[w][0]-pts[a2][0])*(pts[w][0]-pts[b2][0]) +
+                      (pts[w][1]-pts[a2][1])*(pts[w][1]-pts[b2][1]);
+            if (dot < 0) splitAt = w;
+          }
+        });
+      }
+      if (splitAt >= 0) break;
+      if (!advanced) break;
+    }
+    if (splitAt >= 0){ segQueue.push([a2, splitAt], [splitAt, b2]); continue; }
+    if (tris[cur].indexOf(b2) < 0){ failed++; continue; }
+    var queue = crossed.slice(), spins = 0;
+    while (queue.length && edgeExists(a2, b2) < 0 && spins++ < 5000){
+      var uv = queue.shift(), uu = uv[0], vv = uv[1];
+      if (constraintSet[Math.min(uu,vv)+"_"+Math.max(uu,vv)]) continue;
+      if (!segCross(pts[a2], pts[b2], pts[uu], pts[vv])) continue;
+      var done = false;
+      for (var tt in vertTris[uu]){
+        if (dead[tt] || tris[tt].indexOf(vv) < 0) continue;
+        var triT = tris[tt], i3;
+        for (i3 = 0; i3 < 3; i3++){
+          var e1 = triT[(i3+1)%3], e2 = triT[(i3+2)%3];
+          if ((e1 === uu && e2 === vv) || (e1 === vv && e2 === uu)){
+            var cc = triT[i3], t22 = neigh[tt][i3];
+            if (t22 < 0){ done = true; break; }
+            var dd = tris[t22][neigh[t22].indexOf(+tt)];
+            if (flipEdge(+tt, i3)){
+              if (segCross(pts[a2], pts[b2], pts[cc], pts[dd])) queue.push([cc, dd]);
+              done = true;
+            }
+            break;
+          }
+        }
+        if (done) break;
+      }
+      if (!done) queue.push([uu, vv]);
+    }
+    if (edgeExists(a2, b2) < 0) failed++;
+  }
+  /* keep material triangles only */
+  function pointInPoly(p, poly){
+    var inside = false, i, j;
+    for (i = 0, j = poly.length-1; i < poly.length; j = i++){
+      var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if (((yi > p[1]) !== (yj > p[1])) &&
+          p[0] < (xj-xi)*(p[1]-yi)/(yj-yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  var holeBbs = holesIn.map(function(h){
+    return {x0: Math.min.apply(null, h.map(function(p){ return p[0]; })),
+            x1: Math.max.apply(null, h.map(function(p){ return p[0]; })),
+            y0: Math.min.apply(null, h.map(function(p){ return p[1]; })),
+            y1: Math.max.apply(null, h.map(function(p){ return p[1]; }))};
+  });
+  var outTris = [];
+  tris.forEach(function(tri, t){
+    if (dead[t]) return;
+    if (tri.some(function(v){ return v >= s0; })) return;
+    var cen = [(pts[tri[0]][0]+pts[tri[1]][0]+pts[tri[2]][0])/3,
+               (pts[tri[0]][1]+pts[tri[1]][1]+pts[tri[2]][1])/3];
+    if (cen[0] < -eps || cen[0] > W+eps || cen[1] < -eps || cen[1] > H+eps) return;
+    for (var i = 0; i < holesIn.length; i++){
+      var bb = holeBbs[i];
+      if (cen[0] < bb.x0 || cen[0] > bb.x1 || cen[1] < bb.y0 || cen[1] > bb.y1) continue;
+      if (pointInPoly(cen, holesIn[i])) return;
+    }
+    if (Math.abs(cross2(pts[tri[0]], pts[tri[1]], pts[tri[2]])) < 1e-7) return;
+    outTris.push(tri);
+  });
+  return {pts: pts.slice(0, nReal), tris: outTris,
+          outerRing: outerRing, holeRings: holeRings, failed: failed};
+}
 function buildModel3mf(model){
   var inp = model.inp, N = model.N;
   var thick = Math.max(inp.thick || 0, 1);
   var tilt = inp.tilt * PI / 180, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
-  var verts = [], vertIndex = {}, tris = []; // tris: [a,b,c,material]
+  var verts = [], vertIndex = {}, tris = [];
+  var stats = {panels: 0, holes: 0, failed: 0};
   function radiusAt(s){
     return (model.DmB + (model.DmT - model.DmB) * s / model.slantTotal) / 2;
   }
@@ -5756,7 +6112,7 @@ function buildModel3mf(model){
     return [x, y * cosT - z * sinT, y * sinT + z * cosT];
   }
   function vIdx(p){
-    var key = p[0].toFixed(1) + "," + p[1].toFixed(1) + "," + p[2].toFixed(1);
+    var key = Math.round(p[0]*100) + "," + Math.round(p[1]*100) + "," + Math.round(p[2]*100);
     var idx = vertIndex[key];
     if (idx === undefined){ idx = verts.length; verts.push(p); vertIndex[key] = idx; }
     return idx;
@@ -5765,7 +6121,6 @@ function buildModel3mf(model){
     if (a !== b && b !== c && a !== c) tris.push([a, b, c, mat]);
   }
   function quad(a, b, c, d, mat){ tri(a, b, c, mat); tri(a, c, d, mat); }
-  var CELL = Math.max(15, Math.sqrt(Math.PI * (model.DmB + model.DmT) / 2 * model.slantTotal / 90000));
   model.rings.forEach(function(ring){
     var cMid = (ring.Cb + ring.Ct) / 2;
     var du = cMid > 0 ? inp.frame * N / cMid : 0;
@@ -5774,114 +6129,90 @@ function buildModel3mf(model){
       var rg = pieceURange(model, ring, q);
       var rect = {x0: rg.u0 + du, x1: rg.u1 - du, y0: dv, y1: ring.m - dv};
       if (rect.x1 <= rect.x0 || rect.y1 <= rect.y0) continue;
-      var wMm = (rect.x1 - rect.x0) * cMid / N;
-      var hMm = (rect.y1 - rect.y0) / ring.m * ring.slant;
-      var nx = Math.max(2, Math.round(wMm / CELL));
-      var ny = Math.max(2, Math.round(hMm / CELL));
-      // holes in local panel mm
-      var holesMm = patternHolesUV(model, ring, rg.u0, rg.u1, rect, {maxSeg: 0.25}).map(function(uv){
-        return uv.map(function(pt){
-          return [(pt[0] - rect.x0) * cMid / N,
-                  (pt[1] - rect.y0) / ring.m * ring.slant];
+      var W = (rect.x1 - rect.x0) * cMid / N;
+      var H = (rect.y1 - rect.y0) / ring.m * ring.slant;
+      var holesMm = patternHolesUV(model, ring, rg.u0, rg.u1, rect, {maxSeg: 1e9})
+        .map(function(uv){
+          return uv.map(function(pt){
+            return [(pt[0] - rect.x0) * cMid / N,
+                    (pt[1] - rect.y0) / ring.m * ring.slant];
+          });
         });
-      });
+      holesMm = mergeHoles(holesMm, inp.thick);
       holesMm = dropEdgeSlivers(holesMm, null, inp).holes;
-      // scanline classification
-      var inside = [];
-      for (var j = 0; j < ny; j++){
-        var yc = (j + 0.5) * hMm / ny, xs = [];
-        holesMm.forEach(function(h){
-          for (var e = 0; e < h.length; e++){
-            var a = h[e], b = h[(e + 1) % h.length];
-            if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc))
-              xs.push(a[0] + (yc - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
-          }
-        });
-        xs.sort(function(p, r){ return p - r; });
-        var row = new Uint8Array(nx);
-        for (var i = 0; i < nx; i++){
-          var xc = (i + 0.5) * wMm / nx, cnt = 0;
-          for (var t = 0; t < xs.length; t++) if (xs[t] < xc) cnt++;
-          row[i] = (cnt % 2 === 0) ? 1 : 0;
-        }
-        inside.push(row);
-      }
-      function gridPt(i, j, off){
-        var u = rect.x0 + (rect.x1 - rect.x0) * i / nx;
-        var v = rect.y0 + (rect.y1 - rect.y0) * j / ny;
+      var clipped = [];
+      holesMm.forEach(function(h){
+        cleanLoops(clipPoly(h, {x0: 0, x1: W, y0: 0, y1: H}), 1, 1e-6)
+          .forEach(function(loop){ clipped.push(loop); });
+      });
+      holesMm = clipped;
+      stats.panels++; stats.holes += holesMm.length;
+      var tm = triangulatePanel(W, H, holesMm);
+      stats.failed += tm.failed;
+      function surfPt(id, off){
+        var p = tm.pts[id];
+        var u = rect.x0 + p[0] * N / cMid;
+        var v = rect.y0 + p[1] / H * (rect.y1 - rect.y0);
         return vIdx(point(u, ring.s0 + v / ring.m * ring.slant, off));
       }
-      // outer + inner faces, horizontal runs merged
-      for (var j2 = 0; j2 < ny; j2++){
-        var i2 = 0;
-        while (i2 < nx){
-          if (!inside[j2][i2]){ i2++; continue; }
-          var iEnd = i2;
-          while (iEnd + 1 < nx && inside[j2][iEnd + 1]) iEnd++;
-          quad(gridPt(i2, j2, thick/2), gridPt(iEnd+1, j2, thick/2),
-               gridPt(iEnd+1, j2+1, thick/2), gridPt(i2, j2+1, thick/2), 0);
-          quad(gridPt(i2, j2, -thick/2), gridPt(i2, j2+1, -thick/2),
-               gridPt(iEnd+1, j2+1, -thick/2), gridPt(iEnd+1, j2, -thick/2), 0);
-          i2 = iEnd + 1;
+      var outerIds = tm.pts.map(function(_, id){ return surfPt(id, thick/2); });
+      var innerIds = tm.pts.map(function(_, id){ return surfPt(id, -thick/2); });
+      tm.tris.forEach(function(t){
+        tri(outerIds[t[0]], outerIds[t[1]], outerIds[t[2]], 0);
+        tri(innerIds[t[0]], innerIds[t[2]], innerIds[t[1]], 0);
+      });
+      /* wall edges are split at any triangulation point lying on them,
+         matching the surface triangulation exactly (no T-junctions) */
+      var ptBuckets = {};
+      tm.pts.forEach(function(p, id){
+        var k = Math.floor(p[0]/100) + "," + Math.floor(p[1]/100);
+        (ptBuckets[k] = ptBuckets[k] || []).push(id);
+      });
+      function wall(ringIds, isOuter){
+        var area = 0, i;
+        for (i = 0; i < ringIds.length; i++){
+          var a = tm.pts[ringIds[i]], b = tm.pts[ringIds[(i+1)%ringIds.length]];
+          area += a[0]*b[1] - b[0]*a[1];
         }
-      }
-      // walls along horizontal grid lines where inside changes
-      for (var j3 = 0; j3 <= ny; j3++){
-        var i3 = 0;
-        while (i3 < nx){
-          var below = j3 > 0 ? inside[j3-1][i3] : 0;
-          var above = j3 < ny ? inside[j3][i3] : 0;
-          if (below === above){ i3++; continue; }
-          var iE = i3;
-          while (iE + 1 < nx){
-            var b2 = j3 > 0 ? inside[j3-1][iE+1] : 0;
-            var a2 = j3 < ny ? inside[j3][iE+1] : 0;
-            if (b2 !== below || a2 !== above) break;
-            iE++;
+        var reverse = (area > 0) === isOuter;
+        for (i = 0; i < ringIds.length; i++){
+          var p0 = ringIds[i], p1 = ringIds[(i+1)%ringIds.length];
+          var A = tm.pts[p0], B = tm.pts[p1], mids = [];
+          var x0 = Math.floor(Math.min(A[0],B[0])/100), x1 = Math.floor(Math.max(A[0],B[0])/100);
+          var y0 = Math.floor(Math.min(A[1],B[1])/100), y1 = Math.floor(Math.max(A[1],B[1])/100);
+          for (var bx = x0; bx <= x1; bx++) for (var by = y0; by <= y1; by++)
+            (ptBuckets[bx+","+by] || []).forEach(function(id){
+              if (id === p0 || id === p1) return;
+              if (Math.abs(cross2(A, B, tm.pts[id])) > 1e-6) return;
+              var dot = (tm.pts[id][0]-A[0])*(tm.pts[id][0]-B[0]) +
+                        (tm.pts[id][1]-A[1])*(tm.pts[id][1]-B[1]);
+              if (dot < 0) mids.push(id);
+            });
+          mids.sort(function(p, q){
+            return Math.hypot(tm.pts[p][0]-A[0], tm.pts[p][1]-A[1]) -
+                   Math.hypot(tm.pts[q][0]-A[0], tm.pts[q][1]-A[1]);
+          });
+          var chain = [p0].concat(mids, [p1]);
+          for (var ci = 0; ci + 1 < chain.length; ci++){
+            var q0 = chain[ci], q1 = chain[ci+1];
+            if (reverse)
+              quad(outerIds[q1], outerIds[q0], innerIds[q0], innerIds[q1], 0);
+            else
+              quad(outerIds[q0], outerIds[q1], innerIds[q1], innerIds[q0], 0);
           }
-          if (above) // material above the edge: wall faces down
-            quad(gridPt(i3, j3, thick/2), gridPt(i3, j3, -thick/2),
-                 gridPt(iE+1, j3, -thick/2), gridPt(iE+1, j3, thick/2), 0);
-          else
-            quad(gridPt(i3, j3, thick/2), gridPt(iE+1, j3, thick/2),
-                 gridPt(iE+1, j3, -thick/2), gridPt(i3, j3, -thick/2), 0);
-          i3 = iE + 1;
         }
       }
-      // walls along vertical grid lines
-      for (var i4 = 0; i4 <= nx; i4++){
-        var j4 = 0;
-        while (j4 < ny){
-          var left = i4 > 0 ? inside[j4][i4-1] : 0;
-          var right = i4 < nx ? inside[j4][i4] : 0;
-          if (left === right){ j4++; continue; }
-          var jE = j4;
-          while (jE + 1 < ny){
-            var l2 = i4 > 0 ? inside[jE+1][i4-1] : 0;
-            var r2 = i4 < nx ? inside[jE+1][i4] : 0;
-            if (l2 !== left || r2 !== right) break;
-            jE++;
-          }
-          if (right) // material right of edge: wall faces left (-theta)
-            quad(gridPt(i4, j4, thick/2), gridPt(i4, jE+1, thick/2),
-                 gridPt(i4, jE+1, -thick/2), gridPt(i4, j4, -thick/2), 0);
-          else
-            quad(gridPt(i4, j4, thick/2), gridPt(i4, j4, -thick/2),
-                 gridPt(i4, jE+1, -thick/2), gridPt(i4, jE+1, thick/2), 0);
-          j4 = jE + 1;
-        }
-      }
+      wall(tm.outerRing, true);
+      tm.holeRings.forEach(function(r){ wall(r, false); });
     }
   });
-  // crescent bands in the second colour, sitting on the outer surface
+  /* crescent bands: closed rings in the second colour */
   var hThick = Math.max(inp.hilalThick || 0, 1);
   model.hilals.bands.forEach(function(band){
     var sA = Math.max(band.s - inp.hilalWidth / 2, 0);
     var sB = Math.min(band.s + inp.hilalWidth / 2, model.slantTotal);
-    var seg = 160;
-    function bandPt(k, s, off){
-      return vIdx(point(N * k / seg, s, off));
-    }
+    var seg = 180;
+    function bandPt(k, s, off){ return vIdx(point(N * k / seg, s, off)); }
     for (var k = 0; k < seg; k++){
       var o0 = thick/2, o1 = thick/2 + hThick;
       quad(bandPt(k, sA, o1), bandPt(k+1, sA, o1), bandPt(k+1, sB, o1), bandPt(k, sB, o1), 1);
@@ -5891,8 +6222,8 @@ function buildModel3mf(model){
     }
   });
   var vXml = verts.map(function(p){
-    return '<vertex x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) +
-           '" z="' + p[2].toFixed(1) + '"/>';
+    return '<vertex x="' + p[0].toFixed(2) + '" y="' + p[1].toFixed(2) +
+           '" z="' + p[2].toFixed(2) + '"/>';
   }).join("");
   var tXml = tris.map(function(t){
     return '<triangle v1="' + t[0] + '" v2="' + t[1] + '" v3="' + t[2] +
@@ -5920,24 +6251,72 @@ function buildModel3mf(model){
       '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},
     {name: "3D/3dmodel.model", bytes: enc.encode(modelXml)}
   ]);
-  return {bytes: bytes, entries: null, modelXml: modelXml, vertices: verts.length, triangles: tris.length};
+  return {bytes: bytes, modelXml: modelXml, vertices: verts.length,
+          triangles: tris.length, stats: stats};
 }
-function downloadBinary(name, bytes, mime){
+/* Binary download through the same four bridge families as the text
+   downloads: 1) Android sync bridge (base64, OK/ERR confirmation),
+   2) React Native WebView, 3) iOS WKWebView handlers (neither can
+   confirm), 4) plain browser blob. Status wording never claims a
+   save that was not confirmed. */
+function downloadBinary(name, bytes, mime, note){
   var kb = Math.max(1, Math.round(bytes.length / 1024));
+  note = note || "";
   dlStatus("busy", "بيجهّز الملف <span class=\"num\">" + esc(name) + "</span> …");
   setTimeout(function(){
+    function manualLink(){
+      var blob = new Blob([bytes], {type: mime});
+      var url = URL.createObjectURL(blob);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+      return " <a href=\"" + url + "\" download=\"" + esc(name) + "\">دوس هنا للتنزيل اليدوي</a> لو ما نزلش.";
+    }
+    function base64(){
+      var bin = "", CH = 0x8000, i;
+      for (i = 0; i < bytes.length; i += CH)
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+      return btoa(bin);
+    }
+    function bridgeResult(res, where){
+      if (res && String(res).indexOf("OK") === 0){
+        dlStatus("ok", "تمام، نزل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+          " كيلوبايت). هتلاقيه في <b>" + where + "</b>. افتحه على السوليد وشوف العمود بالألوان." + note);
+      } else if (res && String(res).indexOf("ERR") === 0){
+        dlStatus("err", "التنزيل فشل: " + esc(String(res).replace(/^ERR:?/, "")) +
+          " — جرّب تاني." + manualLink());
+      } else {
+        dlStatus("busy", "اتبعت الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+          " كيلوبايت) لبرنامج الموبايل، بس ما رجعش تأكيد إنه اتحفظ — اتأكد من مجلد التنزيلات بنفسك." + note + manualLink());
+      }
+    }
     try {
-      if (window.AndroidBridge && typeof window.AndroidBridge.saveFileBase64 === "function"){
-        var bin = "", CH = 0x8000;
-        for (var i = 0; i < bytes.length; i += CH)
-          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
-        var res = window.AndroidBridge.saveFileBase64(name, btoa(bin), mime);
-        if (res && String(res).indexOf("OK") === 0)
-          dlStatus("ok", "تمام، نزل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
-            " كيلوبايت). هتلاقيه في <b>التنزيلات / فرد-عمود-النقشة على الموبايل</b>. افتحه على السوليد وشوف العمود بالألوان.");
-        else
-          dlStatus("err", "التنزيل فشل: " + esc(String(res).replace(/^ERR:?/, "")) + " — جرّب تاني.");
+      var syncBridges = [];
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFileBase64 === "function")
+        syncBridges.push(window.AndroidBridge);
+      if (window.Android && typeof window.Android.saveFileBase64 === "function")
+        syncBridges.push(window.Android);
+      if (syncBridges.length){
+        bridgeResult(syncBridges[0].saveFileBase64(name, base64(), mime),
+                     "التنزيلات / فرد-عمود-النقشة على الموبايل");
         return;
+      }
+      if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function"){
+        window.ReactNativeWebView.postMessage(JSON.stringify(
+          {type: "saveFile", name: name, content: base64(), encoding: "base64", mimeType: mime}));
+        bridgeResult(null);
+        return;
+      }
+      var handlers = window.webkit && window.webkit.messageHandlers;
+      if (handlers){
+        var handlerNames = ["saveFile", "downloadFile", "save_file", "download"];
+        for (var hi = 0; hi < handlerNames.length; hi++){
+          var h = handlers[handlerNames[hi]];
+          if (h && typeof h.postMessage === "function"){
+            h.postMessage({type: "saveFile", name: name, content: base64(),
+                           encoding: "base64", mimeType: mime});
+            bridgeResult(null);
+            return;
+          }
+        }
       }
       var blob = new Blob([bytes], {type: mime});
       var url = URL.createObjectURL(blob);
@@ -5946,19 +6325,22 @@ function downloadBinary(name, bytes, mime){
       document.body.appendChild(a); a.click(); a.remove();
       dlStatus("busy", "بدأ تنزيل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
         " كيلوبايت) في المتصفح، بس المتصفح ما بيأكدش إنه اتحفظ — اتأكد إنه ظهر في مجلد التنزيلات. " +
-        "لو ما نزلش لوحده، <a href=\"" + url + "\" download=\"" + esc(name) + "\">دوس هنا للتنزيل اليدوي</a>.");
+        "لو ما نزلش لوحده، <a href=\"" + url + "\" download=\"" + esc(name) + "\">دوس هنا للتنزيل اليدوي</a>." + note);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
     } catch (err){
-      dlStatus("err", "التنزيل فشل: " + esc(err && err.message ? err.message : String(err)) + " — جرّب تاني.");
+      dlStatus("err", "التنزيل فشل: " + esc(err && err.message ? err.message : String(err)) + " — جرّب تاني." + manualLink());
     }
   }, 30);
 }
 function exportModel3d(){
   var model = currentModel; if (!model || model.errors.length) return;
-  dlStatus("busy", "بنبني نموذج العمود ثلاثي الأبعاد، استنى ثواني…");
+  dlStatus("busy", "بنبني نموذج العمود ثلاثي الأبعاد على كنتورات النقشة نفسها، استنى ثواني…");
   setTimeout(function(){
     try {
       var out = buildModel3mf(model);
+      var note = " النموذج للعرض بس، مش للقياس ولا للقص.";
+      if (out.stats.failed > 0)
+        note += " خد بالك: " + out.stats.failed + " حافة كنتور ما اتثبتتش في الشبكة، فالنموذج ممكن يبقى فيه فتحات صغيرة عندها.";
       if (typeof CompressionStream !== "undefined"){
         var enc2 = new TextEncoder();
         var raw = enc2.encode(out.modelXml);
@@ -5974,12 +6356,12 @@ function exportModel3d(){
               '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},
             {name: "3D/3dmodel.model", bytes: raw, data: new Uint8Array(buf)}
           ];
-          downloadBinary("column-3d-v3.5.3mf", zipStore(entries), "model/3mf");
+          downloadBinary("column-3d-v3.6.3mf", zipStore(entries), "model/3mf", note);
         }).catch(function(){
-          downloadBinary("column-3d-v3.5.3mf", out.bytes, "model/3mf");
+          downloadBinary("column-3d-v3.6.3mf", out.bytes, "model/3mf", note);
         });
       } else {
-        downloadBinary("column-3d-v3.5.3mf", out.bytes, "model/3mf");
+        downloadBinary("column-3d-v3.6.3mf", out.bytes, "model/3mf", note);
       }
     } catch (err){
       dlStatus("err", "ما عرفناش نبني النموذج: " + esc(err && err.message ? err.message : String(err)));
@@ -5995,7 +6377,7 @@ function exportTrialDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, 0));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "TRIAL PANEL " + pieceId(ring, 0) + " - CUT AND ROLL THIS ONE FIRST - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-1-1-trial-v3.5.dxf", dxfDocument(s), "application/dxf");
+  download("panel-1-1-trial-v3.6.dxf", dxfDocument(s), "application/dxf");
 }
 function exportTrialHilalDxf(){
   var model = currentModel; if (!model || model.errors.length || !model.hilals.pieces.length) return;
@@ -6005,7 +6387,7 @@ function exportTrialHilalDxf(){
   s += dxfPoly(pc.band.poly, "CUT", true, mg, mg);
   s += dxfLabel(mg + pc.band.labelPt[0], mg + pc.band.labelPt[1], 24, pc.id);
   s += dxfText(mg, mg + pc.band.bboxH + 40, 40, "TRIAL HILALA " + pc.id + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - TRY THIS ONE FIRST", "MARK");
-  download("hilala-trial-v3.5.dxf", dxfDocument(s), "application/dxf");
+  download("hilala-trial-v3.6.dxf", dxfDocument(s), "application/dxf");
 }
 function exportPieceDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -6014,7 +6396,7 @@ function exportPieceDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, selPiece));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "PANEL " + pieceId(ring, selPiece) + " - DORIA " + (ring.idx+1) + " PIECE " + (selPiece+1) + " OF " + ring.nPieces + " - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-" + pieceId(ring, selPiece) + "-v3.5.dxf", dxfDocument(s), "application/dxf");
+  download("panel-" + pieceId(ring, selPiece) + "-v3.6.dxf", dxfDocument(s), "application/dxf");
 }
 function exportAllDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -6030,7 +6412,7 @@ function exportAllDxf(){
     s += pieceEntities(g, ox + mg, oy + mg, pieceId(it.ring, it.p));
     s += dxfText(ox + mg, oy + inp.sheetW - mg - 55, 45, "SHEET " + (idx+1) + " - PANEL " + pieceId(it.ring, it.p) + " - DORIA " + (it.ring.idx+1) + " PIECE " + (it.p+1) + " OF " + it.ring.nPieces, "MARK");
   });
-  download("panels-all-v3.5.dxf", dxfDocument(s), "application/dxf");
+  download("panels-all-v3.6.dxf", dxfDocument(s), "application/dxf");
 }
 function exportHilalDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -6047,7 +6429,7 @@ function exportHilalDxf(){
     });
     s += dxfText(ox + inp.margin, oy + inp.sheetW + 40, 50, "HILALAT SHEET " + (idx+1) + " OF " + hil.sheets.length + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - " + sheet.length + " PIECES", "MARK");
   });
-  download("hilalat-" + inp.hilalThick + "mm-v3.5.dxf", dxfDocument(s), "application/dxf");
+  download("hilalat-" + inp.hilalThick + "mm-v3.6.dxf", dxfDocument(s), "application/dxf");
 }
 function svgForPieces(model, list){
   var inp = model.inp, mg = inp.margin;
@@ -6071,19 +6453,19 @@ function svgForPieces(model, list){
 function exportPieceSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var ring = model.rings[selRing];
-  download("panel-" + pieceId(ring, selPiece) + "-v3.5.svg",
+  download("panel-" + pieceId(ring, selPiece) + "-v3.6.svg",
     svgForPieces(model, [{ring: ring, p: selPiece}]), "image/svg+xml");
 }
 function exportAllSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var list = [];
   model.rings.forEach(function(ring){ for (var p = 0; p < ring.nPieces; p++) list.push({ring: ring, p: p}); });
-  download("panels-all-v3.5.svg", svgForPieces(model, list), "image/svg+xml");
+  download("panels-all-v3.6.svg", svgForPieces(model, list), "image/svg+xml");
 }
 function exportCsv(){
   var model = currentModel; if (!model || model.errors.length) return;
   var inp = model.inp, lines = [];
-  lines.push("قائمة قص عمود النقشة v3.5");
+  lines.push("قائمة قص عمود النقشة v3.6");
   lines.push("تحذير,جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل");
   lines.push("قطر تحت (مم)," + inp.dBot + ",قطر فوق (مم)," + inp.dTop + " (مش مؤكد),الطول على المحور (مم)," + inp.len + ",زاوية ميل العمود عن الرأسي (درجة)," + inp.tilt + ",ميل جوانب المخروط (درجة)," + model.taperDeg.toFixed(2));
   lines.push("ارتفاع الدورية المطلوب (مم)," + inp.ringH + ",ارتفاعات الدوريات الفعلية (مم)," + model.ringHeights.map(function(h){ return Math.round(h); }).join(" / "));
@@ -6109,11 +6491,11 @@ function exportCsv(){
   model.hilals.pieces.forEach(function(pc){
     lines.push([pc.id, "H" + pc.band.no, pc.band.where, pc.band.D.toFixed(1), pc.band.arc.toFixed(1), inp.hilalWidth, pc.sheet].join(","));
   });
-  download("cut-list-v3.5.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  download("cut-list-v3.6.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
 }
 
 
-/* ===== v3.5 init ===== */
+/* ===== v3.6 init ===== */
 var debounce = null;
 function scheduleRender(){ clearTimeout(debounce); debounce = setTimeout(renderAll, 100); }
 ["dBot","dTop","len","tilt","ringH","thick","diaType","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
