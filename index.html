@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>فرد عمود النقشة v3.2</title>
+<title>فرد عمود النقشة v3.3</title>
 <style>
 :root{--bg:#e9edf1;--surface:#fff;--surface2:#f2f5f8;--ink:#16232e;--muted:#52636f;--line:#cfd9e1;--steel:#16324a;--steel2:#1f4a6b;--accent:#e86a17;--accent-ink:#fff;--ok:#177245;--warn-bg:#fff4e0;--warn-line:#e8b34b;--warn-ink:#6b4a00;--bad-bg:#fdecea;--bad-line:#d9534f;--bad-ink:#7a1f1c;--sheet:#fbfcfd;--sheet-line:#8fa3b3;--radius:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#10161c;--surface:#18222b;--surface2:#1e2a35;--ink:#e8eef3;--muted:#a7bac8;--line:#2c3c49;--steel:#8fc0e4;--steel2:#a8cbe6;--accent:#f07d2b;--ok:#4cc38a;--warn-bg:#3a2f14;--warn-line:#a87f24;--warn-ink:#f2d492;--bad-bg:#3d1d1b;--bad-line:#b04a45;--bad-ink:#f3b8b4;--sheet:#141d25;--sheet-line:#4a6072}}
@@ -119,7 +119,7 @@ details.panel .details-body{padding:0 18px 20px}
 </head>
 <body>
 <div class="wrap">
-<h1>فرد عمود النقشة <span class="num">v3.2</span></h1>
+<h1>فرد عمود النقشة <span class="num">v3.3</span></h1>
 <p class="lead">اكتب مقاسات العمود، شوفه بيلف قدامك، وبعدين نزّل ملف القص. النقشة الأصلية متصلة على العمود كله والنجوم بتكمل بين اللوحات.</p>
 <nav class="stepsbar no-print" aria-label="خطوات البرنامج">
 <button type="button" data-goto="step1"><span class="step-num">١</span>المقاسات</button>
@@ -176,7 +176,7 @@ details.panel .details-body{padding:0 18px 20px}
 <p style="margin:10px 0 0"><span class="badge">قطر فوق: مش مؤكد — راجعه</span><span class="badge">سمك صاج النقشة: مش مؤكد — راجعه</span><span class="badge">هلالات عند أول وآخر العمود: مش مؤكد — راجعه</span></p>
 </div>
 <div id="warnings"></div>
-<div class="alert" style="margin:0 0 16px"><b>قبل القص الكامل: جرّب لوحة واحدة وهلالة واحدة الأول</b>، لفّهم على العمود واتأكد إن النجمة بتقفل، وبعدين كمّل الباقي.
+<div class="alert" style="margin:0 0 16px"><b>قبل القص الكامل: جرّب لوحة واحدة وهلالة واحدة الأول</b> — نزّل لوحة التجربة 1-1 وافتحها على السوليد واتأكد إنها مش فاضية وبالمليمتر (اللوح 1500×3000، ولو السوليد سألك عن الوحدة اختار مليمتر)؛ لو فتحت فاضية وقّف وما تقصش. بعدين اقصها هي وهلالة واحدة ولفّهم على العمود واتأكد إن النجمة بتقفل، وبعدين كمّل الباقي.
 <div class="btnrow" style="margin-top:10px">
 <button type="button" id="dlTrialDxf" class="primary">نزّل لوحة التجربة 1-1 DXF (يفتح سوليد وأوتوكاد)</button>
 <button type="button" id="dlTrialHilal">نزّل هلالة تجربة واحدة DXF (يفتح سوليد وأوتوكاد)</button>
@@ -263,7 +263,7 @@ details.panel .details-body{padding:0 18px 20px}
 </div>
 </details>
 <details class="panel" aria-label="أرقام زيادة"><summary>أرقام زيادة لو عاوز تعرفها</summary><div class="details-body"><div class="stats" id="stats"></div></div></details>
-<footer class="app-footer">فرد عمود النقشة <span class="num">v3.2</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
+<footer class="app-footer">فرد عمود النقشة <span class="num">v3.3</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
 </div>
 
 <script>
@@ -800,17 +800,14 @@ function computeModel(inp){
   var field = {K: fieldK, cRef: cAvg, scale: cAvg > 0 ? cAvg / (fieldK * FIELD_TILE_W) : 1};
   if (!importedTile && Math.abs(field.scale - 1) > 0.15)
     warnings.push({level:"warn", text:"عشان اللفة تقفل على القد بالضبط، مقاس النقشة الأصلية اتظبط " + scalePctText(field.scale) + " كلها على بعضها (النجمة بشكلها، بس أكبر أو أصغر من الأصلية بالمقدار ده). ده بيحصل لما لفة العمود تبقى بعيدة عن مضاعفات تكرار النقشة الأصلية."});
-  // weakest web between pattern holes, measured on the original drawing:
-  // 18.8 mm in field units once row-joint hole halves are merged back
-  var webMm = importedTile
-    ? 0.023 * Math.min(unitAvg, PI * Math.min(DmB, DmT || DmB) / N)
-    : 18.82 * field.scale;
-  var webThin = webMm < Math.max(4, 1.2 * inp.thick);
-  warnings.push({level: webThin ? "warn" : "info",
-    text: "أضعف وصلة سليمة بين فتحات النقشة نفسها حوالي " + fmt(webMm, 1) +
-      " مم (بين فتحات النقشة بعد دمج وصلات الصفوف)، وصاج النقشة سمكه " + fmt(inp.thick, 1) + " مم." +
-      (webThin ? " دي أرفع من اللازم وممكن تتحرق أو تتلوى في القص — كبّر مقاس النقشة أو قلّل سمك الصاج لو ينفع."
-               : " دي أوسع من سمك الصاج، فالوصلة مش هتبقى شعرة.")});
+  // Weakest web: measured for real on the generated panels below
+  // (scheduleWeakestWeb), because a hole clipped by a panel edge can
+  // leave a web far thinner than the web inside the pattern itself.
+  // The old estimate (18.82 * field.scale) claimed ~16.6 mm on the
+  // default example while panel 5-1 actually has a 4.67 mm web.
+  var webWarning = {level: "info",
+    text: "بنقيس أضعف وصلة سليمة بين فتحات النقشة على اللوحات كلها دلوقتي، استنى ثواني والرقم واسم اللوحة هيظهروا هنا."};
+  warnings.push(webWarning);
   if (inp.frame > 0)
     warnings.push({level:"warn", text:"الشريط السليم حول النقشة مكتوب " + fmt(inp.frame) + " مم، فالنقشة هتقف قبل حافة كل لوحة والنجوم مش هتكمل مع بعضها على الوصلات. لو عاوز نص النجمة على نص النجمة، خلّيه صفر من الإعدادات الإضافية."});
   var model = {
@@ -834,7 +831,10 @@ function computeModel(inp){
     if (2 * inp.frame >= Math.min(r.Cb, r.Ct) / r.nPieces && Math.min(r.Cb, r.Ct) > 0)
       warnings.push({level:"warn", text:"الشريط السليم كبير على عرض لوحة الدورية " + (r.idx+1) + "، والنقشة ممكن ما تظهرش فيها."});
   });
-  warnings.push({level:"info", text:"جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل: اقص لوحة التجربة 1-1 وهلالة واحدة ولفّهم على العمود، ولو النجمة قفلت تمام كمّل الباقي بالترقيم."});
+  warnings.push({level:"info", text:"جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل: افتح لوحة التجربة 1-1 على السوليد الأول واتأكد إنها مش فاضية وبالمليمتر (اللوح 1500×3000)، ولو فاضية وقّف وما تقصش. بعدين اقصها هي وهلالة واحدة ولفّهم على العمود، ولو النجمة قفلت تمام كمّل الباقي بالترقيم."});
+  model.webWarning = webWarning;
+  model.weakestWeb = null;
+  scheduleWeakestWeb(model);
   return model;
 }
 
@@ -1108,6 +1108,89 @@ function pieceGeometry(model, ring, pieceIdx, withPattern){
     bboxW: maxX - minX, bboxH: maxY - minY,
     u0: u0, u1: u1
   };
+}
+
+/* ===== Weakest web, measured on the generated panels =====
+   Real segment-to-segment distance between distinct hole contours on
+   every generated panel, clipped edge fragments included. This is the
+   number the shop feels: on the default example the weakest web is
+   4.67 mm on panel 5-1, not the ~16.6 mm the old field estimate said. */
+function panelWeakestWeb(model, ring, p, bestSoFar){
+  var g = pieceGeometry(model, ring, p, true);
+  var holes = g.holes, bbs = holes.map(bboxOf), bd = Infinity;
+  for (var i = 0; i < holes.length; i++){
+    for (var j = i + 1; j < holes.length; j++){
+      var a = bbs[i], b = bbs[j];
+      var gx = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0);
+      var gy = Math.max(b.y0 - a.y1, a.y0 - b.y1, 0);
+      if (Math.hypot(gx, gy) >= Math.min(bd, bestSoFar)) continue;
+      var d = polyClosest(holes[i], holes[j]).d;
+      if (d < bd) bd = d;
+    }
+  }
+  return {d: bd, panel: pieceId(ring, p)};
+}
+function weakestWeb(model){
+  var best = {d: Infinity, panel: null};
+  model.rings.forEach(function(ring){
+    for (var p = 0; p < ring.nPieces; p++){
+      var r = panelWeakestWeb(model, ring, p, best.d);
+      if (r.d < best.d) best = r;
+    }
+  });
+  return best;
+}
+function webWarningResult(model, best){
+  var thick = model.inp.thick;
+  if (!best || !isFinite(best.d))
+    return {level: "info", text: "مفيش فتحات نقشة متقاسة على اللوحات، فمفيش وصلة سليمة بين فتحات تتحسب."};
+  var thin = best.d < Math.max(5, 1.5 * thick);
+  var bad = thick > 0 && best.d < thick;
+  return {
+    level: bad ? "bad" : (thin ? "warn" : "info"),
+    text: "أضعف وصلة سليمة بين فتحات النقشة مقاسة فعليًا على اللوحات كلها بعد قص النقشة على الحواف: حوالي " +
+      fmt(best.d, 2) + " مم في لوحة " + best.panel +
+      "، وصاج النقشة سمكه " + fmt(thick, 1) + " مم." +
+      (bad ? " دي أرفع من سمك الصاج نفسه، وممكن تتحرق أو تتقطع في القص — ما تقصش الكل قبل ما تجرّب اللوحة دي، وكبّر مقاس النقشة أو قلّل سمك الصاج لو ينفع."
+       : thin ? " دي قريبة من سمك الصاج، فبص عليها كويس في لوحة التجربة قبل القص الكامل، لأنها ممكن تتحرق أو تتلوى في القص."
+       : " دي أوسع من سمك الصاج بفرق مريح، فالوصلة مش هتبقى شعرة.")
+  };
+}
+var _webCache = {key: null, best: null};
+function scheduleWeakestWeb(model){
+  // One panel per tick so measuring every panel never freezes the page;
+  // abandons itself as soon as the inputs change (a newer model wins).
+  var key = importedTile ? null : JSON.stringify(model.inp);
+  if (key && _webCache.key === key && _webCache.best){
+    model.weakestWeb = _webCache.best;
+    var cached = webWarningResult(model, _webCache.best);
+    model.webWarning.level = cached.level;
+    model.webWarning.text = cached.text;
+    return;
+  }
+  var pieces = [];
+  model.rings.forEach(function(ring){
+    for (var p = 0; p < ring.nPieces; p++) pieces.push({ring: ring, p: p});
+  });
+  var idx = 0, best = {d: Infinity, panel: null};
+  function step(){
+    if (typeof currentModel !== "undefined" && currentModel !== model) return;
+    if (idx >= pieces.length){
+      model.weakestWeb = best;
+      if (key) _webCache = {key: key, best: best};
+      var res = webWarningResult(model, best);
+      model.webWarning.level = res.level;
+      model.webWarning.text = res.text;
+      if (typeof currentModel !== "undefined" && currentModel === model &&
+          typeof renderWarnings === "function") renderWarnings(model);
+      return;
+    }
+    var it = pieces[idx++];
+    var r = panelWeakestWeb(model, it.ring, it.p, best.d);
+    if (r.d < best.d) best = r;
+    setTimeout(step, 0);
+  }
+  setTimeout(step, 0);
 }
 
 /* ================= Rendering ================= */
@@ -2020,7 +2103,7 @@ $DIMBLK2
 9
 $DIMSTYLE
 2
-ISO-25
+Standard
 9
 $DIMCLRD
 70
@@ -5172,7 +5255,7 @@ function parseSvg(text){
 
 /* ================= Events ================= */
 
-/* ===== v3.2 input / validation / download layer ===== */
+/* ===== v3.3 input / validation / download layer ===== */
 var UNIT_FACTOR = {mm:1, cm:10, m:1000};
 var FIELD_LABEL = {dBot:"قطر العمود من تحت", dTop:"قطر العمود من فوق", len:"طول العمود", tilt:"زاوية ميل العمود عن الرأسي"};
 var confirmedSig = "";
@@ -5363,7 +5446,8 @@ function download(name, content, type){
     function bridgeResult(res, where){
       if (res && String(res).indexOf("OK") === 0){
         dlStatus("ok", "تمام، نزل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
-          " كيلوبايت). هتلاقيه في <b>" + where + "</b>.");
+          " كيلوبايت). هتلاقيه في <b>" + where + "</b>." +
+          (name.indexOf("trial") >= 0 ? " <b>الخطوة اللي بعدها: افتحه على السوليد واتأكد إنه مش فاضي وبالمليمتر قبل أي قص كامل؛ لو فاضي وقّف وما تقصش.</b>" : ""));
       } else if (res && String(res).indexOf("ERR") === 0){
         dlStatus("err", "التنزيل فشل: " + esc(String(res).replace(/^ERR:?/, "")) +
           " — جرّب تاني." + manualLink());
@@ -5446,7 +5530,7 @@ function exportTrialDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, 0));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "TRIAL PANEL " + pieceId(ring, 0) + " - CUT AND ROLL THIS ONE FIRST - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-1-1-trial-v3.2.dxf", dxfDocument(s), "application/dxf");
+  download("panel-1-1-trial-v3.3.dxf", dxfDocument(s), "application/dxf");
 }
 function exportTrialHilalDxf(){
   var model = currentModel; if (!model || model.errors.length || !model.hilals.pieces.length) return;
@@ -5456,7 +5540,7 @@ function exportTrialHilalDxf(){
   s += dxfPoly(pc.band.poly, "CUT", true, mg, mg);
   s += dxfLabel(mg + pc.band.labelPt[0], mg + pc.band.labelPt[1], 24, pc.id);
   s += dxfText(mg, mg + pc.band.bboxH + 40, 40, "TRIAL HILALA " + pc.id + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - TRY THIS ONE FIRST", "MARK");
-  download("hilala-trial-v3.2.dxf", dxfDocument(s), "application/dxf");
+  download("hilala-trial-v3.3.dxf", dxfDocument(s), "application/dxf");
 }
 function exportPieceDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5465,7 +5549,7 @@ function exportPieceDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, selPiece));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "PANEL " + pieceId(ring, selPiece) + " - DORIA " + (ring.idx+1) + " PIECE " + (selPiece+1) + " OF " + ring.nPieces + " - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-" + pieceId(ring, selPiece) + "-v3.2.dxf", dxfDocument(s), "application/dxf");
+  download("panel-" + pieceId(ring, selPiece) + "-v3.3.dxf", dxfDocument(s), "application/dxf");
 }
 function exportAllDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5481,7 +5565,7 @@ function exportAllDxf(){
     s += pieceEntities(g, ox + mg, oy + mg, pieceId(it.ring, it.p));
     s += dxfText(ox + mg, oy + inp.sheetW - mg - 55, 45, "SHEET " + (idx+1) + " - PANEL " + pieceId(it.ring, it.p) + " - DORIA " + (it.ring.idx+1) + " PIECE " + (it.p+1) + " OF " + it.ring.nPieces, "MARK");
   });
-  download("panels-all-v3.2.dxf", dxfDocument(s), "application/dxf");
+  download("panels-all-v3.3.dxf", dxfDocument(s), "application/dxf");
 }
 function exportHilalDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5498,7 +5582,7 @@ function exportHilalDxf(){
     });
     s += dxfText(ox + inp.margin, oy + inp.sheetW + 40, 50, "HILALAT SHEET " + (idx+1) + " OF " + hil.sheets.length + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - " + sheet.length + " PIECES", "MARK");
   });
-  download("hilalat-" + inp.hilalThick + "mm-v3.2.dxf", dxfDocument(s), "application/dxf");
+  download("hilalat-" + inp.hilalThick + "mm-v3.3.dxf", dxfDocument(s), "application/dxf");
 }
 function svgForPieces(model, list){
   var inp = model.inp, mg = inp.margin;
@@ -5522,19 +5606,19 @@ function svgForPieces(model, list){
 function exportPieceSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var ring = model.rings[selRing];
-  download("panel-" + pieceId(ring, selPiece) + "-v3.2.svg",
+  download("panel-" + pieceId(ring, selPiece) + "-v3.3.svg",
     svgForPieces(model, [{ring: ring, p: selPiece}]), "image/svg+xml");
 }
 function exportAllSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var list = [];
   model.rings.forEach(function(ring){ for (var p = 0; p < ring.nPieces; p++) list.push({ring: ring, p: p}); });
-  download("panels-all-v3.2.svg", svgForPieces(model, list), "image/svg+xml");
+  download("panels-all-v3.3.svg", svgForPieces(model, list), "image/svg+xml");
 }
 function exportCsv(){
   var model = currentModel; if (!model || model.errors.length) return;
   var inp = model.inp, lines = [];
-  lines.push("قائمة قص عمود النقشة v3.2");
+  lines.push("قائمة قص عمود النقشة v3.3");
   lines.push("تحذير,جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل");
   lines.push("قطر تحت (مم)," + inp.dBot + ",قطر فوق (مم)," + inp.dTop + " (مش مؤكد),الطول على المحور (مم)," + inp.len + ",زاوية ميل العمود عن الرأسي (درجة)," + inp.tilt + ",ميل جوانب المخروط (درجة)," + model.taperDeg.toFixed(2));
   lines.push("سمك صاج النقشة (مم)," + inp.thick + " (مش مؤكد),اللوح (مم)," + inp.sheetL + "x" + inp.sheetW + ",الفاصل بين اللوحات (مم)," + inp.gap + ",طريقة الفرد," + (inp.method === "sector" ? "قطاع دائري" : "شبه منحرف"));
@@ -5559,11 +5643,11 @@ function exportCsv(){
   model.hilals.pieces.forEach(function(pc){
     lines.push([pc.id, "H" + pc.band.no, pc.band.where, pc.band.D.toFixed(1), pc.band.arc.toFixed(1), inp.hilalWidth, pc.sheet].join(","));
   });
-  download("cut-list-v3.2.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  download("cut-list-v3.3.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
 }
 
 
-/* ===== v3.2 init ===== */
+/* ===== v3.3 init ===== */
 var debounce = null;
 function scheduleRender(){ clearTimeout(debounce); debounce = setTimeout(renderAll, 100); }
 ["dBot","dTop","len","tilt","thick","diaType","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
