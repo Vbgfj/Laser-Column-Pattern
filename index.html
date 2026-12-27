@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>فرد عمود النقشة v3.0</title>
+<title>فرد عمود النقشة v3.1</title>
 <style>
 :root{--bg:#e9edf1;--surface:#fff;--surface2:#f2f5f8;--ink:#16232e;--muted:#52636f;--line:#cfd9e1;--steel:#16324a;--steel2:#1f4a6b;--accent:#e86a17;--accent-ink:#fff;--ok:#177245;--warn-bg:#fff4e0;--warn-line:#e8b34b;--warn-ink:#6b4a00;--bad-bg:#fdecea;--bad-line:#d9534f;--bad-ink:#7a1f1c;--sheet:#fbfcfd;--sheet-line:#8fa3b3;--radius:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#10161c;--surface:#18222b;--surface2:#1e2a35;--ink:#e8eef3;--muted:#a7bac8;--line:#2c3c49;--steel:#8fc0e4;--steel2:#a8cbe6;--accent:#f07d2b;--ok:#4cc38a;--warn-bg:#3a2f14;--warn-line:#a87f24;--warn-ink:#f2d492;--bad-bg:#3d1d1b;--bad-line:#b04a45;--bad-ink:#f3b8b4;--sheet:#141d25;--sheet-line:#4a6072}}
@@ -119,7 +119,7 @@ details.panel .details-body{padding:0 18px 20px}
 </head>
 <body>
 <div class="wrap">
-<h1>فرد عمود النقشة <span class="num">v3.0</span></h1>
+<h1>فرد عمود النقشة <span class="num">v3.1</span></h1>
 <p class="lead">اكتب مقاسات العمود، شوفه بيلف قدامك، وبعدين نزّل ملف القص. النقشة الأصلية متصلة على العمود كله والنجوم بتكمل بين اللوحات.</p>
 <nav class="stepsbar no-print" aria-label="خطوات البرنامج">
 <button type="button" data-goto="step1"><span class="step-num">١</span>المقاسات</button>
@@ -263,7 +263,7 @@ details.panel .details-body{padding:0 18px 20px}
 </div>
 </details>
 <details class="panel" aria-label="أرقام زيادة"><summary>أرقام زيادة لو عاوز تعرفها</summary><div class="details-body"><div class="stats" id="stats"></div></div></details>
-<footer class="app-footer">فرد عمود النقشة <span class="num">v3.0</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
+<footer class="app-footer">فرد عمود النقشة <span class="num">v3.1</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
 </div>
 
 <script>
@@ -339,8 +339,11 @@ var ORIGINAL_PANEL_W = 2950, ORIGINAL_PANEL_H = 1487;
    - the panel was developed off a cone, so its rows slope by 19.7 mm
      over each 1242.6 mm motif repeat; FIELD_SHEAR levels them, after
      which the cut-off holes at the top and bottom edges are level too
-     (bottom edge y=85.3, top edge y=1448.3, so the row pitch that puts
-     half a star on half a star is 1363 mm, not the full sheet height);
+     (bottom edge y=85.3, top edge y=1448.3; the holes split by the row
+     boundary have their two halves 1362.2 and 1361.4 mm apart, so the
+     row pitch is set to 1361.0 mm: the halves overlap slightly and are
+     merged back into single holes by mergeHoles, instead of leaving a
+     sub-millimetre web sliver between them at every row joint);
    - the row above is shifted -248.2 mm round the column, which is what
      lines the half stars and half hexagons up with each other
      (checked against the drawing: edge crossings agree within ~2 mm);
@@ -354,7 +357,7 @@ var ORIGINAL_PANEL_W = 2950, ORIGINAL_PANEL_H = 1487;
      stray line across an opening or a web. */
 var FIELD_SHEAR = 19.7 / 1242.6, FIELD_Y0 = 85.3;
 var FIELD_TILE_W = 1242.6, FIELD_X0 = 800;
-var FIELD_ROW_H = 1363, FIELD_ROW_DX = -248.2;
+var FIELD_ROW_H = 1361.0, FIELD_ROW_DX = -248.2;
 var _fieldTile = null;
 function fieldTile(){
   if (_fieldTile) return _fieldTile;
@@ -430,6 +433,275 @@ function polyArea(pts){
   return Math.abs(s / 2);
 }
 
+
+/* ---- polygon union (Greiner-Hormann) + hole merging + loop splitting ----
+   Row joints split some holes in two; with the row pitch set so the
+   halves overlap, mergeHoles unions them back into one contour, and any
+   two holes closer than the sheet thickness are bridged and merged too,
+   so no web sliver thinner than the sheet survives at a joint. */
+function segCross(a, b, c, d){
+  var r = [b[0]-a[0], b[1]-a[1]], s2 = [d[0]-c[0], d[1]-c[1]];
+  var den = r[0]*s2[1] - r[1]*s2[0];
+  if (Math.abs(den) < 1e-12) return null;
+  var t = ((c[0]-a[0])*s2[1] - (c[1]-a[1])*s2[0]) / den;
+  var u = ((c[0]-a[0])*r[1] - (c[1]-a[1])*r[0]) / den;
+  if (t <= 1e-9 || t >= 1-1e-9 || u <= 1e-9 || u >= 1-1e-9) return null;
+  return {p: [a[0] + t*r[0], a[1] + t*r[1]], t: t, u: u};
+}
+function pointInPoly(p, poly){
+  var inside = false, i, j;
+  for (i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if (((yi > p[1]) !== (yj > p[1])) &&
+        (p[0] < (xj-xi) * (p[1]-yi) / (yj-yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function signedArea(pts){
+  var a = 0, i;
+  for (i = 0; i < pts.length; i++){
+    var p = pts[i], q = pts[(i+1) % pts.length];
+    a += p[0]*q[1] - q[0]*p[1];
+  }
+  return a / 2;
+}
+function ccw(pts){ return signedArea(pts) < 0 ? pts.slice().reverse() : pts.slice(); }
+function ghNodes(pts){
+  var nodes = pts.map(function(p){ return {x:p[0], y:p[1], next:null, prev:null,
+    neighbor:null, inter:false, entry:false, visited:false, alpha:0}; });
+  nodes.forEach(function(n, i){
+    n.next = nodes[(i+1) % nodes.length];
+    n.prev = nodes[(i + nodes.length - 1) % nodes.length];
+  });
+  return nodes;
+}
+function polyUnion(Ain, Bin){
+  var A = ccw(dedupe(Ain, 1e-7)), B = ccw(dedupe(Bin, 1e-7));
+  if (A.length < 3) return B;
+  if (B.length < 3) return A;
+  var na = ghNodes(A), nb = ghNodes(B), found = 0, i, j;
+  for (i = 0; i < A.length; i++){
+    for (j = 0; j < B.length; j++){
+      var cr = segCross(A[i], A[(i+1)%A.length], B[j], B[(j+1)%B.length]);
+      if (!cr) continue;
+      found++;
+      var ia = {x:cr.p[0], y:cr.p[1], next:null, prev:null, neighbor:null,
+                inter:true, entry:false, visited:false, alpha:cr.t};
+      var ib = {x:cr.p[0], y:cr.p[1], next:null, prev:null, neighbor:null,
+                inter:true, entry:false, visited:false, alpha:cr.u};
+      ia.neighbor = ib; ib.neighbor = ia;
+      // insert ia into A's edge i, sorted by alpha
+      var startA = na[i], cur = startA;
+      while (cur.next !== na[(i+1)%A.length] && cur.next.alpha < cr.t) cur = cur.next;
+      ia.next = cur.next; ia.prev = cur; cur.next.prev = ia; cur.next = ia;
+      var startB = nb[j]; cur = startB;
+      while (cur.next !== nb[(j+1)%B.length] && cur.next.alpha < cr.u) cur = cur.next;
+      ib.next = cur.next; ib.prev = cur; cur.next.prev = ib; cur.next = ib;
+    }
+  }
+  if (!found){
+    if (pointInPoly(A[0], B)) return B;
+    if (pointInPoly(B[0], A)) return A;
+    return null; // disjoint
+  }
+  // mark entry/exit: walking A, an intersection is an entry into B when
+  // the segment after it lies inside B
+  function mark(nodes, other){
+    var start = nodes[0], cur = start, guard = 0;
+    do {
+      if (cur.inter){
+        var mid = [(cur.x + cur.next.x)/2, (cur.y + cur.next.y)/2];
+        cur.entry = pointInPoly(mid, other);
+      }
+      cur = cur.next;
+    } while (cur !== start && guard++ < 100000);
+  }
+  mark(na, B); mark(nb, A);
+  // walk the union boundary
+  var first = null, cur2 = na[0], g2 = 0;
+  do { if (cur2.inter && !cur2.entry){ first = cur2; break; } cur2 = cur2.next; }
+  while (cur2 !== na[0] && g2++ < 100000);
+  if (!first) return null;
+  var out = [], node = first, guard = 0;
+  do {
+    node.visited = true;
+    if (node.neighbor) node.neighbor.visited = true;
+    out.push([node.x, node.y]);
+    // move along current polygon until next intersection, then switch
+    var nxt = node.next;
+    while (!nxt.inter && guard++ < 100000){
+      out.push([nxt.x, nxt.y]);
+      nxt = nxt.next;
+    }
+    node = nxt.neighbor;
+    if (!node) break;
+  } while (node !== first && guard++ < 100000);
+  out = dedupe(out, 1e-7);
+  return out.length >= 3 ? out : null;
+}
+function ptSegClosest(p, a, b){
+  var vx = b[0]-a[0], vy = b[1]-a[1];
+  var t = ((p[0]-a[0])*vx + (p[1]-a[1])*vy) / ((vx*vx + vy*vy) || 1);
+  t = Math.max(0, Math.min(1, t));
+  var q = [a[0] + t*vx, a[1] + t*vy];
+  return {d: Math.hypot(p[0]-q[0], p[1]-q[1]), q: q};
+}
+function polyClosest(A, B){
+  var best = {d: Infinity, p: null, q: null, cross: false}, i, j;
+  for (i = 0; i < A.length; i++){
+    for (j = 0; j < B.length; j++){
+      if (segCross(A[i], A[(i+1)%A.length], B[j], B[(j+1)%B.length])) best.cross = true;
+      var r1 = ptSegClosest(A[i], B[j], B[(j+1)%B.length]);
+      if (r1.d < best.d) best = {d: r1.d, p: A[i], q: r1.q, cross: best.cross};
+      var r2 = ptSegClosest(B[j], A[i], A[(i+1)%A.length]);
+      if (r2.d < best.d) best = {d: r2.d, p: r2.q, q: B[j], cross: best.cross};
+    }
+  }
+  return best;
+}
+function bboxOf(pts){
+  var b = {x0:Infinity, y0:Infinity, x1:-Infinity, y1:-Infinity};
+  pts.forEach(function(p){
+    b.x0 = Math.min(b.x0, p[0]); b.x1 = Math.max(b.x1, p[0]);
+    b.y0 = Math.min(b.y0, p[1]); b.y1 = Math.max(b.y1, p[1]);
+  });
+  return b;
+}
+function mergeHoles(polys, minDist){
+  var list = polys.filter(function(p){ return p.length >= 3; }).slice();
+  var changed = true, guard = 0;
+  while (changed && guard++ < 60){
+    changed = false;
+    outer:
+    for (var i = 0; i < list.length; i++){
+      var bi = bboxOf(list[i]);
+      for (var j = i + 1; j < list.length; j++){
+        var bj = bboxOf(list[j]);
+        if (bj.x0 > bi.x1 + minDist || bj.x1 < bi.x0 - minDist ||
+            bj.y0 > bi.y1 + minDist || bj.y1 < bi.y0 - minDist) continue;
+        var near = polyClosest(list[i], list[j]);
+        var inside = pointInPoly(list[i][0], list[j]) || pointInPoly(list[j][0], list[i]);
+        if (!near.cross && !inside && near.d >= minDist) continue;
+        var merged = null;
+        if (near.cross || inside){
+          merged = polyUnion(list[i], list[j]);
+        } else if (near.p && near.q && near.d > 1e-9){
+          // bridge the thin web with a slot and union through it
+          var dx = near.q[0]-near.p[0], dy = near.q[1]-near.p[1];
+          var len = Math.hypot(dx, dy) || 1, ux = dx/len, uy = dy/len;
+          var ext = Math.max(2, len), w = Math.max(1.2, len * 0.8) / 2;
+          var bridge = [
+            [near.p[0] - ux*ext - uy*w, near.p[1] - uy*ext + ux*w],
+            [near.q[0] + ux*ext - uy*w, near.q[1] + uy*ext + ux*w],
+            [near.q[0] + ux*ext + uy*w, near.q[1] + uy*ext - ux*w],
+            [near.p[0] - ux*ext + uy*w, near.p[1] - uy*ext - ux*w]
+          ];
+          var step1 = polyUnion(list[i], bridge);
+          if (step1) merged = polyUnion(step1, list[j]);
+        }
+        if (merged && merged.length >= 3){
+          list.splice(j, 1); list[i] = merged;
+          changed = true;
+          break outer;
+        }
+      }
+    }
+  }
+  return list;
+}
+/* Split a Sutherland-Hodgman result at its zero-width bridges (repeated
+   vertices along the clip edge) into clean simple loops, so no contour
+   touching a panel edge comes out self-intersecting. */
+function splitLoops(poly, minArea){
+  var pts = dedupe(poly, 1e-7);
+  if (pts.length < 3) return [];
+  for (var i = 0; i < pts.length; i++){
+    for (var j = i + 2; j < pts.length; j++){
+      if (i === 0 && j === pts.length - 1) continue;
+      if (Math.hypot(pts[i][0]-pts[j][0], pts[i][1]-pts[j][1]) < 1e-6){
+        var a = pts.slice(i, j), b = pts.slice(j).concat(pts.slice(0, i));
+        return splitLoops(a, minArea).concat(splitLoops(b, minArea));
+      }
+    }
+  }
+  // drop spike vertices (prev == next)
+  var clean = pts.filter(function(p, idx){
+    var prev = pts[(idx + pts.length - 1) % pts.length];
+    var next = pts[(idx + 1) % pts.length];
+    return Math.hypot(prev[0]-next[0], prev[1]-next[1]) > 1e-7;
+  });
+  if (clean.length < 3 || polyArea(clean) < (minArea || 0)) return [];
+  return [clean];
+}
+
+
+/* Clean a clipped contour fully: insert every self-touch / crossing
+   point (including collinear overlap along a panel edge), split at the
+   resulting repeated vertices, and recurse. A hole clipped by a panel
+   edge can otherwise come out as one self-touching ring with a
+   zero-width bridge along the edge. */
+function cleanLoops(poly, minArea, eps){
+  eps = eps || 1e-6;
+  var pts = dedupe(poly, eps);
+  if (pts.length < 3) return [];
+  var n = pts.length, insertions = {}, i, j;
+  function addIns(seg, t, pt){
+    if (t <= 1e-9 || t >= 1 - 1e-9) return;
+    (insertions[seg] = insertions[seg] || []).push({t: t, p: pt});
+  }
+  function onSeg(pt, a, b){
+    var r = ptSegClosest(pt, a, b);
+    if (r.d > eps * 10) return -1;
+    var vx = b[0]-a[0], vy = b[1]-a[1];
+    var t = ((pt[0]-a[0])*vx + (pt[1]-a[1])*vy) / ((vx*vx + vy*vy) || 1);
+    return (t > 1e-9 && t < 1 - 1e-9) ? t : -1;
+  }
+  for (i = 0; i < n; i++){
+    var a = pts[i], b = pts[(i+1) % n];
+    for (j = i + 2; j < n; j++){
+      if (i === 0 && j === n - 1) continue;
+      var c = pts[j], d = pts[(j+1) % n];
+      var cr = segCross(a, b, c, d);
+      if (cr){ addIns(i, cr.t, cr.p); addIns(j, cr.u, cr.p); continue; }
+      var t1 = onSeg(c, a, b); if (t1 >= 0) addIns(i, t1, c);
+      var t2 = onSeg(d, a, b); if (t2 >= 0) addIns(i, t2, d);
+      var t3 = onSeg(a, c, d); if (t3 >= 0) addIns(j, t3, a);
+      var t4 = onSeg(b, c, d); if (t4 >= 0) addIns(j, t4, b);
+    }
+  }
+  if (Object.keys(insertions).length){
+    var rebuilt = [];
+    for (i = 0; i < n; i++){
+      rebuilt.push(pts[i]);
+      var ins = (insertions[i] || []).sort(function(x, y){ return x.t - y.t; });
+      ins.forEach(function(x){ rebuilt.push(x.p); });
+    }
+    pts = rebuilt;
+  }
+  var loops = splitLoops(pts, minArea);
+  if (loops.length === 1 && loops[0].length === pts.length &&
+      !Object.keys(insertions).length) return loops;
+  if (loops.length === 1 && Object.keys(insertions).length){
+    // insertions happened but no split: re-check the rebuilt ring once
+    var again = splitLoops(pts, minArea);
+    if (again.length === 1) return again;
+    loops = again;
+  }
+  var out = [];
+  loops.forEach(function(loop){
+    // recurse only if the loop still touches itself
+    var m = loop.length, bad = false;
+    for (var x = 0; x < m && !bad; x++)
+      for (var y = x + 2; y < m; y++){
+        if (x === 0 && y === m - 1) continue;
+        if (polyClosest([loop[x], loop[(x+1)%m]], [loop[y], loop[(y+1)%m]]).d < eps * 10){ bad = true; break; }
+      }
+    if (bad && loop.length < pts.length + 4) out = out.concat(cleanLoops(loop, minArea, eps));
+    else out.push(loop);
+  });
+  return out;
+}
+
 /* ================= Model ================= */
 function computeModel(inp){
   var errors = [], warnings = [];
@@ -438,11 +710,11 @@ function computeModel(inp){
   bad(!(inp.dTop >= 0), "عرض العمود من فوق ما ينفعش يكون بالسالب. صفر يعني العمود بيقفل على نقطة من فوق.");
   bad(!(inp.len > 0), "اكتب طول العمود، ولازم يكون أكبر من صفر.");
   bad(!(inp.tilt >= 0 && inp.tilt <= 80), "زاوية الميل لازم تكون بين صفر و80 درجة. سيبها صفر لو العمود عمودي.");
-  bad(!(inp.thick >= 0), "سمك الصاج لا يمكن أن يكون سالبًا.");
+  bad(!(inp.thick >= 0), "سمك صاج النقشة ما ينفعش يكون بالسالب.");
   bad(!(inp.sheetW > 0 && inp.sheetL > 0), "مقاس اللوح لازم يكون أكبر من صفر.");
-  bad(!(inp.margin >= 0 && inp.overlap >= 0 && inp.frame >= 0), "الهامش وزيادة اللحام والإطار لا يمكن أن تكون سالبة.");
+  bad(!(inp.margin >= 0 && inp.overlap >= 0 && inp.frame >= 0), "الهامش وزيادة اللحام والشريط السليم ما ينفعش يكونوا بالسالب.");
   bad(!(inp.unitTarget > 0), "اكتب مقاس وحدة النقشة، ولازم يكون أكبر من صفر.");
-  bad(!(inp.gap >= 0 && inp.gap < 500), "الفراغ بين الألواح لازم يكون صفر أو أكتر، والمعتاد 5 مم.");
+  bad(!(inp.gap >= 0 && inp.gap < 500), "الفاصل بين اللوحات لازم يكون صفر أو أكتر، والمعتاد 5 مم.");
   bad(!(inp.hilalWidth > 0), "عرض الهلالة لازم يكون أكبر من صفر، والمعتاد 40 مم.");
   bad(!(inp.hilalLen >= 100), "طول قطعة الهلالة لازم يكون 100 مم على الأقل، والمعتاد 350 مم.");
   bad(!(inp.hilalThick > 0), "سمك صاج الهلالات لازم يكون أكبر من صفر.");
@@ -452,8 +724,8 @@ function computeModel(inp){
   var adj = inp.diaType === "outer" ? -inp.thick : (inp.diaType === "inner" ? inp.thick : 0);
   var DmB = inp.dBot + adj;
   var DmT = inp.dTop === 0 ? 0 : inp.dTop + adj;
-  if (DmB <= 0) errors.push("قطر خط المنتصف من تحت أصبح صفرًا أو سالبًا — راجع القطر والسمك.");
-  if (DmT < 0) errors.push("قطر خط المنتصف من فوق أصبح سالبًا — راجع القطر والسمك.");
+  if (DmB <= 0) errors.push("قطر خط المنتصف من تحت بقى صفر أو بالسالب — راجع القطر والسمك.");
+  if (DmT < 0) errors.push("قطر خط المنتصف من فوق بقى بالسالب — راجع القطر والسمك.");
   var usableW = inp.sheetW - 2 * inp.margin;
   var usableL = inp.sheetL - 2 * inp.margin;
   if (usableW <= 50) errors.push("عرض اللوح بعد الهوامش صغير جدًا.");
@@ -479,12 +751,6 @@ function computeModel(inp){
   var dev = Math.abs(unitAvg - inp.unitTarget) / inp.unitTarget;
   if (importedTile && dev > 0.20) warnings.push({level:"warn", text:"مقاس وحدة النقشة الفعلي بقى حوالي " + fmt(unitAvg) + " مم، وهو بعيد عن اللي كتبته (" + fmt(inp.unitTarget) + " مم). لو مش عاجبك، غيّر مقاس الوحدة في الخطوة التانية."});
   if (importedTile && N < 3) warnings.push({level:"warn", text:"النقشة هتتكرر " + N + " مرات بس حوالين العمود، فشكلها هيتشدّ ويتغيّر مع اللف. صغّر مقاس الوحدة لو عاوز تكرارات أكتر."});
-  // approximate web between petals in built-in tile ~0.023 of unit
-  if (false){
-    var web = 0.023 * Math.min(unitAvg, PI * Math.min(DmB, DmT || DmB) / N);
-    if (web < Math.max(4, 1.2 * inp.thick))
-      warnings.push({level:"warn", text:"أضعف حتة سليمة بين فتحات النقشة حوالي " + fmt(web,1) + " مم، وممكن تبقى ضعيفة مع صاج سمكه " + fmt(inp.thick,1) + " مم. كبّر مقاس وحدة النقشة لو ينفع."});
-  }
 
   // دوريات: equal slant, with the confirmed gap left between one دورية
   // and the next, so panel slant + gaps = total slant exactly
@@ -521,7 +787,7 @@ function computeModel(inp){
     netArea += ((Cb + Ct) / 2 - nPieces * gap + nPieces * inp.overlap) * sRing;
   }
   if (totalPieces > 500) warnings.push({level:"warn", text:"عدد القطع كبير قوي (" + totalPieces + " قطعة)، وملف القص ممكن يبقى تقيل على برنامج مكنة الليزر."});
-  if (2 * inp.frame >= sRing) warnings.push({level:"bad", text:"الشريط السليم حول النقشة (" + fmt(inp.frame) + " مم من كل جهة) كبير قوي على طول الحلقة (" + fmt(sRing) + " مم)، فالنقشة مش هتظهر. قلّله من الإعدادات الإضافية."});
+  if (2 * inp.frame >= sRing) warnings.push({level:"bad", text:"الشريط السليم حول النقشة (" + fmt(inp.frame) + " مم من كل جهة) كبير قوي على طول الدورية (" + fmt(sRing) + " مم)، فالنقشة مش هتظهر. قلّله من الإعدادات الإضافية."});
 
   /* One continuous pattern field round the whole column. The original
      repeat is laid a WHOLE number of times round the mean
@@ -534,6 +800,17 @@ function computeModel(inp){
   var field = {K: fieldK, cRef: cAvg, scale: cAvg > 0 ? cAvg / (fieldK * FIELD_TILE_W) : 1};
   if (!importedTile && Math.abs(field.scale - 1) > 0.15)
     warnings.push({level:"warn", text:"عشان اللفة تقفل على القد بالضبط، مقاس النقشة الأصلية اتظبط " + scalePctText(field.scale) + " كلها على بعضها (النجمة بشكلها، بس أكبر أو أصغر من الأصلية بالمقدار ده). ده بيحصل لما لفة العمود تبقى بعيدة عن مضاعفات تكرار النقشة الأصلية."});
+  // weakest web between pattern holes, measured on the original drawing:
+  // 18.8 mm in field units once row-joint hole halves are merged back
+  var webMm = importedTile
+    ? 0.023 * Math.min(unitAvg, PI * Math.min(DmB, DmT || DmB) / N)
+    : 18.82 * field.scale;
+  var webThin = webMm < Math.max(4, 1.2 * inp.thick);
+  warnings.push({level: webThin ? "warn" : "info",
+    text: "أضعف وصلة سليمة بين فتحات النقشة نفسها حوالي " + fmt(webMm, 1) +
+      " مم (بين فتحات النقشة بعد دمج وصلات الصفوف)، وصاج النقشة سمكه " + fmt(inp.thick, 1) + " مم." +
+      (webThin ? " دي أرفع من اللازم وممكن تتحرق أو تتلوى في القص — كبّر مقاس النقشة أو قلّل سمك الصاج لو ينفع."
+               : " دي أوسع من سمك الصاج، فالوصلة مش هتبقى شعرة.")});
   if (inp.frame > 0)
     warnings.push({level:"warn", text:"الشريط السليم حول النقشة مكتوب " + fmt(inp.frame) + " مم، فالنقشة هتقف قبل حافة كل لوحة والنجوم مش هتكمل مع بعضها على الوصلات. لو عاوز نص النجمة على نص النجمة، خلّيه صفر من الإعدادات الإضافية."});
   var model = {
@@ -552,10 +829,10 @@ function computeModel(inp){
     r.fits = g.bboxW <= usableL + 0.5 && g.bboxH <= usableW + 0.5;
     r.fitsRotated = g.bboxH <= usableL + 0.5 && g.bboxW <= usableW + 0.5;
     if (!r.fits){
-      warnings.push({level:"bad", text:"قطعة الحلقة " + (r.idx+1) + " مقاسها " + fmt(g.bboxW) + "×" + fmt(g.bboxH) + " مم ومش داخلة اللوح (" + fmt(usableL) + "×" + fmt(usableW) + " مم بعد الهامش)" + (r.fitsRotated ? " إلا لو اتدوّرت على اللوح." : ". كبّر اللوح أو قلّل الهامش من الإعدادات الإضافية.")});
+      warnings.push({level:"bad", text:"لوحة الدورية " + (r.idx+1) + " مقاسها " + fmt(g.bboxW) + "×" + fmt(g.bboxH) + " مم ومش داخلة اللوح (" + fmt(usableL) + "×" + fmt(usableW) + " مم بعد الهامش)" + (r.fitsRotated ? " إلا لو اتدوّرت على اللوح." : ". كبّر اللوح أو قلّل الهامش من الإعدادات الإضافية.")});
     }
     if (2 * inp.frame >= Math.min(r.Cb, r.Ct) / r.nPieces && Math.min(r.Cb, r.Ct) > 0)
-      warnings.push({level:"warn", text:"الشريط السليم كبير على عرض قطعة الحلقة " + (r.idx+1) + "، والنقشة ممكن ما تظهرش فيها."});
+      warnings.push({level:"warn", text:"الشريط السليم كبير على عرض لوحة الدورية " + (r.idx+1) + "، والنقشة ممكن ما تظهرش فيها."});
   });
   warnings.push({level:"info", text:"جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل: اقص لوحة التجربة 1-1 وهلالة واحدة ولفّهم على العمود، ولو النجمة قفلت تمام كمّل الباقي بالترقيم."});
   return model;
@@ -610,9 +887,10 @@ function patternHolesUV(model, ring, u0, u1, rect, opts){
           var src = tile[q], moved = new Array(src.length);
           for (var z = 0; z < src.length; z++) moved[z] = [src[z][0] + ti, src[z][1] + tj];
           var clipped = clipPoly(moved, gRect);
-          if (clipped.length < 3 || polyArea(clipped) < minArea) continue;
-          holes.push(subdivide(clipped.map(function(pt){ return [pt[0], pt[1] - vOff]; }),
-                               opts.maxSeg || 0.06));
+          cleanLoops(clipped, minArea, 1e-9).forEach(function(loop){
+            holes.push(subdivide(loop.map(function(pt){ return [pt[0], pt[1] - vOff]; }),
+                                 opts.maxSeg || 0.06));
+          });
         }
       }
     }
@@ -627,7 +905,12 @@ function patternHolesUV(model, ring, u0, u1, rect, opts){
   var rMm = {x0: fieldX(rect.x0), x1: fieldX(rect.x1),
              y0: fieldY(rect.y0), y1: fieldY(rect.y1)};
   var tilePolysF = fieldTile();
-  var jMin = Math.floor(rMm.y0 / FIELD_ROW_H), jMax = Math.floor(rMm.y1 / FIELD_ROW_H);
+  // collect whole holes first and merge the row-joint halves (and any web
+  // thinner than the sheet) BEFORE clipping to this panel, so a merged
+  // hole is one clean contour and no sliver survives at a row joint
+  var mergeDist = Math.max(0.5, (model.inp.thick || 0) / sc);
+  var raw = [];
+  var jMin = Math.floor(rMm.y0 / FIELD_ROW_H) - 1, jMax = Math.floor(rMm.y1 / FIELD_ROW_H) + 1;
   for (var j = jMin; j <= jMax; j++){
     var oy = j * FIELD_ROW_H, rowOx = j * FIELD_ROW_DX;
     // whole holes reach past the repeat edge, so look one repeat either side
@@ -638,15 +921,22 @@ function patternHolesUV(model, ring, u0, u1, rect, opts){
       for (var q2 = 0; q2 < tilePolysF.length; q2++){
         var src2 = tilePolysF[q2], mv = new Array(src2.length);
         for (var z2 = 0; z2 < src2.length; z2++) mv[z2] = [src2[z2][0] + ox, src2[z2][1] + oy];
-        var cl = clipPoly(mv, rMm);
-        if (cl.length < 3 || polyArea(cl) < 2) continue; // drop dust only, keep half stars
-        var uv = cl.map(function(pt){
-          return [pt[0] * sc / F.cRef * N, (pt[1] * sc - ring.s0) / ring.slant * m];
-        });
-        holes.push(subdivide(uv, opts.maxSeg || 0.06));
+        var bb = bboxOf(mv);
+        if (bb.x1 < rMm.x0 - mergeDist || bb.x0 > rMm.x1 + mergeDist ||
+            bb.y1 < rMm.y0 - mergeDist || bb.y0 > rMm.y1 + mergeDist) continue;
+        raw.push(mv);
       }
     }
   }
+  mergeHoles(raw, mergeDist).forEach(function(holeMm){
+    var cl = clipPoly(holeMm, rMm);
+    cleanLoops(cl, 2, 1e-6).forEach(function(loop){ // drop dust only, keep half stars
+      var uv = loop.map(function(pt){
+        return [pt[0] * sc / F.cRef * N, (pt[1] * sc - ring.s0) / ring.slant * m];
+      });
+      holes.push(subdivide(uv, opts.maxSeg || 0.06));
+    });
+  });
   return holes;
 }
 
@@ -774,8 +1064,17 @@ function pieceGeometry(model, ring, pieceIdx, withPattern){
     if (withPattern){
       patternHolesUV(model, ring, u0, u1, rect, {}).forEach(function(uv){
         var mapped = dedupe(uv.map(function(pt){ return mapUV(pt[0], pt[1]); }), 0.01);
-        if (mapped.length >= 3) holes.push(mapped);
+        cleanLoops(mapped, 1, 0.001).forEach(function(loop){ holes.push(loop); });
       });
+      // a hole split by the panel edge can leave a web thinner than the
+      // sheet between its two openings: merge those openings too
+      if (inp.thick > 0){
+        var mergedHoles = [];
+        mergeHoles(holes, inp.thick).forEach(function(h){
+          cleanLoops(h, 1, 0.001).forEach(function(loop){ mergedHoles.push(loop); });
+        });
+        holes = mergedHoles;
+      }
     }
   }
 
@@ -825,9 +1124,9 @@ function renderStats(model){
   var inp = model.inp;
   var sheetArea = inp.sheetW * inp.sheetL * model.totalPieces / 1e6;
   var items = [
-    [fmt(model.rings.length), "عدد الحلقات"],
+    [fmt(model.rings.length), "عدد الدوريات"],
     [fmt(model.totalPieces), "إجمالي القطع"],
-    [fmt(model.totalPieces), "عدد الألواح (كل قطعة على لوح)"],
+    [fmt(model.totalPieces), "عدد اللوحات (كل لوحة على لوح)"],
     importedTile ? [fmt(model.N), "النقشة المستوردة تتكرر حوالين العمود"] : ["2950×1487", "لوحة النقشة الأصلية (مم)"],
     importedTile ? [fmt(model.N), "اللفة بتقفل على عدد صحيح من الوحدات"] : [fmt(model.field.K), "النقشة بتتكرر في اللفة (مرة)"],
     importedTile ? ["0%", "فرق قفلة اللفة"] : [scalePctText(model.field.scale), "ظبط مقاس النقشة عشان اللفة تقفل"],
@@ -836,8 +1135,8 @@ function renderStats(model){
     [fmt(model.vertH) + " مم", "ارتفاع العمود وهو واقف"],
     [fmt(model.horiz) + " مم", "قمة العمود مزاحة على جنب"],
     [fmt(model.netArea / 1e6, 2) + " م²", "مساحة الصاج في القطع نفسها"],
-    [fmt(sheetArea, 2) + " م²", "مساحة الألواح الكلية"],
-    [fmt(inp.gap) + " مم", "الفراغ بين الألواح"],
+    [fmt(sheetArea, 2) + " م²", "مساحة الألوح الكلية"],
+    [fmt(inp.gap) + " مم", "الفاصل بين اللوحات"],
     [fmt(model.hilals.pieces.length), "قطع الهلالات كلها"],
     [fmt(model.hilals.sheets.length), "ألواح الهلالات (" + fmt(inp.hilalThick) + " مم)"]
   ];
@@ -1252,7 +1551,7 @@ function renderColumn(model){
   V3D.data = {model: model, holes: v3dHoles(model), lay: v3dLayout(model)};
   drawView3d();
   $("columnNote").innerHTML = "ده مجسّم العمود بعد ما القطع تتلف وتتلحم (العرض مكبّر شوية للتوضيح). اسحبه يمين وشمال هيلف ٣٦٠ درجة وتشوف النقشة والوصلات من كل الجهات، واسحبه لفوق وتحت عشان تغيّر زاوية النظر. العمود متقسم " + numSpan(model.rings.length) +
-    " دوريات فوق بعض وبين كل لوحة والتانية فراغ " + numSpan(inp.gap) + " مم، والنقشة " + (importedTile ? "المستوردة بتتكرر " + numSpan(model.N) + " مرات حوالين العمود" : "هي النقشة الأصلية متصلة بين الألواح، بص على الوصلات هتلاقي النجوم مكملة مع بعضها") +
+    " دوريات فوق بعض وبين كل لوحة والتانية فاصل " + numSpan(inp.gap) + " مم، والنقشة " + (importedTile ? "المستوردة بتتكرر " + numSpan(model.N) + " مرات حوالين العمود" : "هي النقشة الأصلية متصلة بين اللوحات، بص على الوصلات هتلاقي النجوم مكملة مع بعضها") +
     (inp.tilt > 0 ? "، والعمود مايل " + numSpan(inp.tilt) + " درجة فارتفاعه وهو واقف " + numSpan(model.vertH) + " مم." : " والعمود واقف عمودي.");
 }
 
@@ -1300,7 +1599,7 @@ function renderPiece(model){
   var arcB = (g.u1 - g.u0) / model.N * ring.Cb, arcT = (g.u1 - g.u0) / model.N * ring.Ct; // gap already deducted
   var rows = [
     ["رقم اللوحة", pieceId(ring, selPiece) + " (دورية " + (ring.idx+1) + " — قطعة " + (selPiece+1) + " من " + ring.nPieces + ")"],
-    ["الفراغ حواليها", fmt(inp.gap) + " مم من كل جهة مع اللي جنبها"],
+    ["الفاصل حواليها", fmt(inp.gap) + " مم من كل جهة مع اللي جنبها"],
     ["عرض القطعة من تحت", fmt(arcB) + " مم" + (inp.overlap > 0 ? " + زيادة لحام " + fmt(inp.overlap) : "")],
     ["عرض القطعة من فوق", fmt(arcT) + " مم"],
     ["طول القطعة", fmt(ring.slant) + " مم"],
@@ -1319,7 +1618,7 @@ function renderPiece(model){
         ["نصف قطر القطاع تحت R1", fmt(Math.abs(ring.R1)) + " مم"],
         ["نصف قطر القطاع فوق R2", fmt(Math.abs(ring.R2)) + " مم"],
         ["زاوية القطاع للقطعة", fmt(phiPiece, 2) + "°"],
-        ["تحقق: R1 × الزاوية", fmt(Math.abs(ring.R1) * Math.abs(ring.Phi) * (g.u1 - g.u0) / model.N) + " مم = عرض القطعة من تحت بعد خصم الفراغ"]);
+        ["تحقق: R1 × الزاوية", fmt(Math.abs(ring.R1) * Math.abs(ring.Phi) * (g.u1 - g.u0) / model.N) + " مم = عرض القطعة من تحت بعد خصم الفاصل"]);
     }
   } else {
     rows.splice(4, 0, ["شكل الفرد", "شبه منحرف: قاعدة تحت " + fmt(arcB) + " وقاعدة فوق " + fmt(arcT) + " مم"]);
@@ -1395,7 +1694,7 @@ function renderSummary(model){
     (allFit
       ? "، وكل لوحة تدخل " + sheetPhrase + "."
       : "، بس فيه لوحة مش داخلة اللوح — شوف التنبيه اللي تحت قبل ما تنزّل الملف.");
-  sub.innerHTML = "بين كل لوحة والتانية فراغ " + numSpan(inp.gap) + " مم، والترقيم دورية-قطعة زي " +
+  sub.innerHTML = "بين كل لوحة والتانية فاصل " + numSpan(inp.gap) + " مم، والترقيم دورية-قطعة زي " +
     '<span class="num">1-1</span> و<span class="num">1-2</span>، و' +
     (importedTile
       ? "النقشة المستوردة هتتكرر " + numSpan(model.N) + " مرات حوالين العمود."
@@ -1404,7 +1703,7 @@ function renderSummary(model){
         "</span> كلها على بعضها عشان اللفة تقفل على القد، فشكل النجمة مش متشدّ.");
   var cont = $("summaryCont");
   if (cont) cont.textContent = inp.frame > 0 ? "" :
-    "النجوم بتكمل مع بعضها بين الألواح، ونص النجمة على نص النجمة، ونهاية اللوح بتقفل مع بدايته في اللفة.";
+    "النجوم بتكمل مع بعضها بين الألواح، ونص النجمة على نص النجمة، ونهاية اللوحة بتقفل مع بدايته في اللفة.";
   var hs = $("hilalSummary");
   if (hs && hil.bands.length) hs.innerHTML = "الهلالات: " + numSpan(hil.bands.length) + " هلالة، مجموعها " +
     numSpan(hil.pieces.length) + " قطعة، على " + numSpan(hil.sheets.length) + " لوح " +
@@ -1414,29 +1713,66 @@ function renderSummary(model){
 }
 
 function dxfNum(n){ return (Math.round(n * 1000) / 1000).toString(); }
+var _dxfHandle = 0x100;
+function dxfHandle(){ return (_dxfHandle++).toString(16).toUpperCase(); }
 function dxfPoly(pts, layer, closed, ox, oy){
-  var s = "0\nPOLYLINE\n8\n" + layer + "\n66\n1\n70\n" + (closed ? 1 : 0) + "\n";
-  pts.forEach(function(p){
-    s += "0\nVERTEX\n8\n" + layer + "\n10\n" + dxfNum(p[0] + ox) + "\n20\n" + dxfNum(p[1] + oy) + "\n30\n0\n";
+  var clean = dedupe(pts, 0.001);
+  if (clean.length < 2) return "";
+  var s = "0\nLWPOLYLINE\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbEntity\n8\n" + layer +
+    "\n100\nAcDbPolyline\n90\n" + clean.length + "\n70\n" + (closed ? 1 : 0) + "\n43\n0\n";
+  clean.forEach(function(pt){
+    s += "10\n" + dxfNum(pt[0] + ox) + "\n20\n" + dxfNum(pt[1] + oy) + "\n";
   });
-  return s + "0\nSEQEND\n";
+  return s;
 }
 function dxfLine(a, b, layer, ox, oy){
-  return "0\nLINE\n8\n" + layer + "\n10\n" + dxfNum(a[0]+ox) + "\n20\n" + dxfNum(a[1]+oy) +
+  return "0\nLINE\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbEntity\n8\n" + layer +
+    "\n100\nAcDbLine\n10\n" + dxfNum(a[0]+ox) + "\n20\n" + dxfNum(a[1]+oy) +
     "\n30\n0\n11\n" + dxfNum(b[0]+ox) + "\n21\n" + dxfNum(b[1]+oy) + "\n31\n0\n";
 }
 function dxfText(x, y, h, text, layer){
-  return "0\nTEXT\n8\n" + layer + "\n10\n" + dxfNum(x) + "\n20\n" + dxfNum(y) +
-    "\n30\n0\n40\n" + dxfNum(h) + "\n1\n" + text + "\n";
+  return "0\nTEXT\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbEntity\n8\n" + layer +
+    "\n100\nAcDbText\n10\n" + dxfNum(x) + "\n20\n" + dxfNum(y) +
+    "\n30\n0\n40\n" + dxfNum(h) + "\n1\n" + text + "\n7\nStandard\n";
 }
 function dxfHeader(){
+  _dxfHandle = 0x100;
   var layers = [["CUT",1],["PATTERN",5],["MARK",2],["SHEET",8]];
-  var s = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n";
-  s += "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n" + layers.length + "\n";
+  var s = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$INSUNITS\n70\n4\n" +
+    "9\n$MEASUREMENT\n70\n1\n9\n$HANDSEED\n5\nFFFF\n0\nENDSEC\n";
+  s += "0\nSECTION\n2\nTABLES\n";
+  // LTYPE
+  s += "0\nTABLE\n2\nLTYPE\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTable\n70\n1\n";
+  s += "0\nLTYPE\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n" +
+    "2\nContinuous\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0\n";
+  s += "0\nENDTAB\n";
+  // LAYER
+  s += "0\nTABLE\n2\nLAYER\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTable\n70\n" + layers.length + "\n";
   layers.forEach(function(l){
-    s += "0\nLAYER\n2\n" + l[0] + "\n70\n0\n62\n" + l[1] + "\n6\nContinuous\n";
+    s += "0\nLAYER\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n" +
+      "2\n" + l[0] + "\n70\n0\n62\n" + l[1] + "\n6\nContinuous\n370\n-3\n";
   });
-  s += "0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
+  s += "0\nENDTAB\n";
+  // STYLE
+  s += "0\nTABLE\n2\nSTYLE\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTable\n70\n1\n";
+  s += "0\nSTYLE\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n" +
+    "2\nStandard\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\ntxt\n4\n\n";
+  s += "0\nENDTAB\n";
+  // BLOCK_RECORD
+  var blockNames = ["*Model_Space", "*Paper_Space"];
+  s += "0\nTABLE\n2\nBLOCK_RECORD\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTable\n70\n" + blockNames.length + "\n";
+  blockNames.forEach(function(bn){
+    s += "0\nBLOCK_RECORD\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n" + bn + "\n";
+  });
+  s += "0\nENDTAB\n0\nENDSEC\n";
+  // BLOCKS
+  s += "0\nSECTION\n2\nBLOCKS\n";
+  blockNames.forEach(function(bn){
+    s += "0\nBLOCK\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n" +
+      "2\n" + bn + "\n70\n0\n10\n0\n20\n0\n30\n0\n3\n" + bn + "\n1\n\n";
+    s += "0\nENDBLK\n5\n" + dxfHandle() + "\n330\n0\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n";
+  });
+  s += "0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
   return s;
 }
 function dxfLabel(cx, cy, h, text){
@@ -1492,13 +1828,13 @@ function normalizeTile(polys, name){
     if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
   });});
   var w = maxX - minX, h = maxY - minY;
-  if (!(w > 0 && h > 0)) throw new Error("أبعاد النقشة في الملف صفرية أو غير صالحة.");
+  if (!(w > 0 && h > 0)) throw new Error("أبعاد النقشة في الملف صفر أو مش مظبوطة.");
   var step = total > 20000 ? Math.ceil(total / 20000) : 1;
   var out = polys.map(function(poly){
     var pts = poly.filter(function(_, i){ return i % step === 0; });
     return dedupe(pts.map(function(p){ return [(p[0]-minX)/w, (p[1]-minY)/h]; }), 1e-5);
   }).filter(function(p){ return p.length >= 3 && polyArea(p) > 1e-7; });
-  if (!out.length) throw new Error("لم أجد مضلعات مغلقة صالحة في الملف.");
+  if (!out.length) throw new Error("ما لقيتش فتحات مقفولة مظبوطة في الملف.");
   return {polys: out, name: name, count: out.length, aspect: w / h};
 }
 
@@ -1738,7 +2074,7 @@ function parseSvgPath(d){
 }
 function parseSvg(text){
   var doc = new DOMParser().parseFromString(text, "image/svg+xml");
-  if (doc.querySelector("parsererror")) throw new Error("ملف SVG غير صالح.");
+  if (doc.querySelector("parsererror")) throw new Error("ملف SVG مش مظبوط.");
   var polys = [], segments = [];
   function attr(el, name, dflt){ var v = parseFloat(el.getAttribute(name)); return isNaN(v) ? (dflt||0) : v; }
   doc.querySelectorAll("path, polygon, polyline, circle, ellipse, rect, line").forEach(function(el){
@@ -1778,7 +2114,7 @@ function parseSvg(text){
 
 /* ================= Events ================= */
 
-/* ===== v3.0 input / validation / download layer ===== */
+/* ===== v3.1 input / validation / download layer ===== */
 var UNIT_FACTOR = {mm:1, cm:10, m:1000};
 var FIELD_LABEL = {dBot:"قطر العمود من تحت", dTop:"قطر العمود من فوق", len:"طول العمود", tilt:"زاوية ميل العمود عن الرأسي"};
 var confirmedSig = "";
@@ -1828,7 +2164,7 @@ function validateMain(inp){
   if (!errors.dTop && inp.dTop < 0) errors.dTop = "قطر العمود من فوق ما ينفعش يكون بالسالب.";
   if (!errors.len && !(inp.len > 0)) errors.len = "طول العمود لازم يكون أكبر من صفر.";
   if (!errors.tilt && inp.tilt < 0) errors.tilt = "زاوية ميل العمود عن الرأسي ما ينفعش تبقى سالبة. اكتب مقدار الميل برقم موجب، وصفر يعني عمودي.";
-  if (!errors.tilt && inp.tilt >= 90) errors.tilt = "زاوية ميل العمود عن الرأسي لازم تبقى أقل من 90 درجة.";
+  if (!errors.tilt && inp.tilt > 80) errors.tilt = "زاوية ميل العمود عن الرأسي لازم تكون بين صفر و80 درجة. سيبها صفر لو العمود عمودي.";
   if (!errors.dBot && inp.dBot > 10000) errors.dBot = "قطر العمود من تحت " + fmt(inp.dBot) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
   if (!errors.dTop && inp.dTop > 10000) errors.dTop = "قطر العمود من فوق " + fmt(inp.dTop) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
   if (!errors.len && inp.len > 30000) errors.len = "طول العمود " + fmt(inp.len) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
@@ -1957,28 +2293,71 @@ function dlStatus(kind, html){
 }
 function download(name, content, type){
   var kb = Math.max(1, Math.round(content.length / 1024));
+  var mime = type || "application/octet-stream";
   dlStatus("busy", "بيجهّز الملف <span class=\"num\">" + esc(name) + "</span> …");
   setTimeout(function(){
+    function manualLink(){
+      var blob = new Blob([content], {type: mime});
+      var url = URL.createObjectURL(blob);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+      return " <a href=\"" + url + "\" download=\"" + esc(name) + "\">دوس هنا للتنزيل اليدوي</a> لو ما نزلش.";
+    }
+    function bridgeResult(res, where){
+      if (res && String(res).indexOf("OK") === 0){
+        dlStatus("ok", "تمام، نزل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+          " كيلوبايت). هتلاقيه في <b>" + where + "</b>.");
+      } else if (res && String(res).indexOf("ERR") === 0){
+        dlStatus("err", "التنزيل فشل: " + esc(String(res).replace(/^ERR:?/, "")) +
+          " — جرّب تاني." + manualLink());
+      } else {
+        dlStatus("busy", "اتبعت الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+          " كيلوبايت) لبرنامج الموبايل، بس ما رجعش تأكيد إنه اتحفظ — اتأكد من مجلد التنزيلات بنفسك." + manualLink());
+      }
+    }
     try {
-      if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === "function"){
-        var res = window.AndroidBridge.saveFile(name, content, type || "application/octet-stream");
-        if (res && String(res).indexOf("OK") === 0){
-          dlStatus("ok", "تمام، نزل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb + " كيلوبايت). هتلاقيه في <b>التنزيلات / فرد-عمود-النقشة</b> على الموبايل.");
-        } else {
-          dlStatus("err", "التنزيل فشل: " + esc(String(res || "سبب مش معروف")) + " — جرّب تاني، ولو فضل يفشل نزّل نسخة اللابتوب HTML وافتحها في المتصفح.");
-        }
+      // 1) our own APK bridge (returns OK/ERR), then common alternative names
+      var syncBridges = [];
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === "function")
+        syncBridges.push(window.AndroidBridge);
+      if (window.Android && typeof window.Android.saveFile === "function")
+        syncBridges.push(window.Android);
+      if (syncBridges.length){
+        bridgeResult(syncBridges[0].saveFile(name, content, mime),
+                     "التنزيلات / فرد-عمود-النقشة على الموبايل");
         return;
       }
-      var blob = new Blob([content], {type: type || "application/octet-stream"});
+      // 2) React Native WebView bridge (no return confirmation possible)
+      if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function"){
+        window.ReactNativeWebView.postMessage(JSON.stringify(
+          {type: "saveFile", name: name, content: content, mimeType: mime}));
+        bridgeResult(null);
+        return;
+      }
+      // 3) iOS WKWebView message handlers (no return confirmation possible)
+      var handlers = window.webkit && window.webkit.messageHandlers;
+      if (handlers){
+        var handlerNames = ["saveFile", "downloadFile", "save_file", "download"];
+        for (var hi = 0; hi < handlerNames.length; hi++){
+          var h = handlers[handlerNames[hi]];
+          if (h && typeof h.postMessage === "function"){
+            h.postMessage({type: "saveFile", name: name, content: content, mimeType: mime});
+            bridgeResult(null);
+            return;
+          }
+        }
+      }
+      // 4) plain browser blob: starting is not proof it saved
+      var blob = new Blob([content], {type: mime});
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url; a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
-      dlStatus("ok", "بدأ تنزيل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb + " كيلوبايت) — هتلاقيه في مجلد التنزيلات. " +
+      dlStatus("busy", "بدأ تنزيل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+        " كيلوبايت) في المتصفح، بس المتصفح ما بيأكدش إنه اتحفظ — اتأكد إنه ظهر في مجلد التنزيلات. " +
         "لو ما نزلش لوحده، <a href=\"" + url + "\" download=\"" + esc(name) + "\">دوس هنا للتنزيل اليدوي</a>.");
       setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
     } catch (err){
-      dlStatus("err", "التنزيل فشل: " + esc(err && err.message ? err.message : String(err)) + " — جرّب تاني.");
+      dlStatus("err", "التنزيل فشل: " + esc(err && err.message ? err.message : String(err)) + " — جرّب تاني." + manualLink());
     }
   }, 30);
 }
@@ -2009,7 +2388,7 @@ function exportTrialDxf(){
   s += pieceEntities(g, mg, mg, pieceId(ring, 0));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "TRIAL PANEL " + pieceId(ring, 0) + " - CUT AND ROLL THIS ONE FIRST - GAP " + model.inp.gap + "MM", "MARK");
   s += "0\nENDSEC\n0\nEOF\n";
-  download("panel-1-1-trial-v3.0.dxf", s, "application/dxf");
+  download("panel-1-1-trial-v3.1.dxf", s, "application/dxf");
 }
 function exportTrialHilalDxf(){
   var model = currentModel; if (!model || model.errors.length || !model.hilals.pieces.length) return;
@@ -2019,7 +2398,7 @@ function exportTrialHilalDxf(){
   s += dxfLabel(mg + pc.band.labelPt[0], mg + pc.band.labelPt[1], 24, pc.id);
   s += dxfText(mg, mg + pc.band.bboxH + 40, 40, "TRIAL HILALA " + pc.id + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - TRY THIS ONE FIRST", "MARK");
   s += "0\nENDSEC\n0\nEOF\n";
-  download("hilala-trial-v3.0.dxf", s, "application/dxf");
+  download("hilala-trial-v3.1.dxf", s, "application/dxf");
 }
 function exportPieceDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -2028,7 +2407,7 @@ function exportPieceDxf(){
   s += pieceEntities(g, mg, mg, pieceId(ring, selPiece));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "PANEL " + pieceId(ring, selPiece) + " - DORIA " + (ring.idx+1) + " PIECE " + (selPiece+1) + " OF " + ring.nPieces + " - GAP " + model.inp.gap + "MM", "MARK");
   s += "0\nENDSEC\n0\nEOF\n";
-  download("panel-" + pieceId(ring, selPiece) + "-v3.0.dxf", s, "application/dxf");
+  download("panel-" + pieceId(ring, selPiece) + "-v3.1.dxf", s, "application/dxf");
 }
 function exportAllDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -2043,7 +2422,7 @@ function exportAllDxf(){
     s += dxfText(ox + mg, oy + inp.sheetW - mg - 55, 45, "SHEET " + (idx+1) + " - PANEL " + pieceId(it.ring, it.p) + " - DORIA " + (it.ring.idx+1) + " PIECE " + (it.p+1) + " OF " + it.ring.nPieces, "MARK");
   });
   s += "0\nENDSEC\n0\nEOF\n";
-  download("panels-all-v3.0.dxf", s, "application/dxf");
+  download("panels-all-v3.1.dxf", s, "application/dxf");
 }
 function exportHilalDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -2059,7 +2438,7 @@ function exportHilalDxf(){
     s += dxfText(ox + inp.margin, oy + inp.sheetW + 40, 50, "HILALAT SHEET " + (idx+1) + " OF " + hil.sheets.length + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - " + sheet.length + " PIECES", "MARK");
   });
   s += "0\nENDSEC\n0\nEOF\n";
-  download("hilalat-" + inp.hilalThick + "mm-v3.0.dxf", s, "application/dxf");
+  download("hilalat-" + inp.hilalThick + "mm-v3.1.dxf", s, "application/dxf");
 }
 function svgForPieces(model, list){
   var inp = model.inp, mg = inp.margin;
@@ -2083,19 +2462,19 @@ function svgForPieces(model, list){
 function exportPieceSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var ring = model.rings[selRing];
-  download("panel-" + pieceId(ring, selPiece) + "-v3.0.svg",
+  download("panel-" + pieceId(ring, selPiece) + "-v3.1.svg",
     svgForPieces(model, [{ring: ring, p: selPiece}]), "image/svg+xml");
 }
 function exportAllSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var list = [];
   model.rings.forEach(function(ring){ for (var p = 0; p < ring.nPieces; p++) list.push({ring: ring, p: p}); });
-  download("panels-all-v3.0.svg", svgForPieces(model, list), "image/svg+xml");
+  download("panels-all-v3.1.svg", svgForPieces(model, list), "image/svg+xml");
 }
 function exportCsv(){
   var model = currentModel; if (!model || model.errors.length) return;
   var inp = model.inp, lines = [];
-  lines.push("قائمة قص عمود النقشة v3.0");
+  lines.push("قائمة قص عمود النقشة v3.1");
   lines.push("تحذير,جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل");
   lines.push("قطر تحت (مم)," + inp.dBot + ",قطر فوق (مم)," + inp.dTop + " (مش مؤكد),الطول على المحور (مم)," + inp.len + ",زاوية ميل العمود عن الرأسي (درجة)," + inp.tilt + ",ميل جوانب المخروط (درجة)," + model.taperDeg.toFixed(2));
   lines.push("سمك صاج النقشة (مم)," + inp.thick + " (مش مؤكد),اللوح (مم)," + inp.sheetL + "x" + inp.sheetW + ",الفاصل بين اللوحات (مم)," + inp.gap + ",طريقة الفرد," + (inp.method === "sector" ? "قطاع دائري" : "شبه منحرف"));
@@ -2120,11 +2499,11 @@ function exportCsv(){
   model.hilals.pieces.forEach(function(pc){
     lines.push([pc.id, "H" + pc.band.no, pc.band.where, pc.band.D.toFixed(1), pc.band.arc.toFixed(1), inp.hilalWidth, pc.sheet].join(","));
   });
-  download("cut-list-v3.0.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  download("cut-list-v3.1.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
 }
 
 
-/* ===== v3.0 init ===== */
+/* ===== v3.1 init ===== */
 var debounce = null;
 function scheduleRender(){ clearTimeout(debounce); debounce = setTimeout(renderAll, 100); }
 ["dBot","dTop","len","tilt","thick","diaType","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
