@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>فرد عمود النقشة v3.3</title>
+<title>فرد عمود النقشة v3.4</title>
 <style>
 :root{--bg:#e9edf1;--surface:#fff;--surface2:#f2f5f8;--ink:#16232e;--muted:#52636f;--line:#cfd9e1;--steel:#16324a;--steel2:#1f4a6b;--accent:#e86a17;--accent-ink:#fff;--ok:#177245;--warn-bg:#fff4e0;--warn-line:#e8b34b;--warn-ink:#6b4a00;--bad-bg:#fdecea;--bad-line:#d9534f;--bad-ink:#7a1f1c;--sheet:#fbfcfd;--sheet-line:#8fa3b3;--radius:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#10161c;--surface:#18222b;--surface2:#1e2a35;--ink:#e8eef3;--muted:#a7bac8;--line:#2c3c49;--steel:#8fc0e4;--steel2:#a8cbe6;--accent:#f07d2b;--ok:#4cc38a;--warn-bg:#3a2f14;--warn-line:#a87f24;--warn-ink:#f2d492;--bad-bg:#3d1d1b;--bad-line:#b04a45;--bad-ink:#f3b8b4;--sheet:#141d25;--sheet-line:#4a6072}}
@@ -119,7 +119,7 @@ details.panel .details-body{padding:0 18px 20px}
 </head>
 <body>
 <div class="wrap">
-<h1>فرد عمود النقشة <span class="num">v3.3</span></h1>
+<h1>فرد عمود النقشة <span class="num">v3.4</span></h1>
 <p class="lead">اكتب مقاسات العمود، شوفه بيلف قدامك، وبعدين نزّل ملف القص. النقشة الأصلية متصلة على العمود كله والنجوم بتكمل بين اللوحات.</p>
 <nav class="stepsbar no-print" aria-label="خطوات البرنامج">
 <button type="button" data-goto="step1"><span class="step-num">١</span>المقاسات</button>
@@ -204,6 +204,10 @@ details.panel .details-body{padding:0 18px 20px}
 <div class="dims" id="pieceDims"></div>
 <h3>تفاصيل الدوريات واللوحات</h3>
 <div id="ringsTable"></div>
+<details class="panel" aria-label="أضعف وصلة في كل لوحة" style="margin-top:14px"><summary>أضعف وصلة في كل لوحة</summary><div class="details-body">
+<p class="hint" style="margin-top:0">الوصلة هي الصاج السليم اللي بين فتحتين نقشة جنب بعض. الجدول ده مقاس فعليًا على كل لوحة بعد قص النقشة على الحواف، وسمك صاج النقشة هو المرجع: اللوحة اللي وصلتها أرفع من السمك خطر وممكن تتحرق، واللي قريبة منه خد بالك منها في التجربة.</p>
+<div id="webTable"></div>
+</div></details>
 <h3>الهلالات</h3>
 <p class="step-sub">هلالة عند كل حد دورية، عرضها <span class="num">40</span> مم وسمك صاجها <span class="num">3</span> مم، متقطعة قطع <span class="num">30–40</span> سم ومترقمة ومتوزعة على ألواحها.</p>
 <p class="small" id="hilalSummary" style="font-weight:700"></p>
@@ -263,7 +267,7 @@ details.panel .details-body{padding:0 18px 20px}
 </div>
 </details>
 <details class="panel" aria-label="أرقام زيادة"><summary>أرقام زيادة لو عاوز تعرفها</summary><div class="details-body"><div class="stats" id="stats"></div></div></details>
-<footer class="app-footer">فرد عمود النقشة <span class="num">v3.3</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
+<footer class="app-footer">فرد عمود النقشة <span class="num">v3.4</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
 </div>
 
 <script>
@@ -1006,6 +1010,41 @@ function computeHilals(model){
   return {bands: bands, pieces: pieces, sheets: sheets, warnings: warnings};
 }
 
+/* ===== Edge sliver filter (v3.4) =====
+   A hole clipped by a panel edge can leave a tiny fragment contour at
+   the edge (a few mm across, effective width 2*area/perimeter under
+   1.5 mm on 3 mm sheet): the laser pierce burns it ragged. Drop those
+   edge fragments only — interior holes are never touched, so an
+   intentional small hole inside the pattern survives. The limit is
+   tied to sheet thickness: max(1.5 mm, half the thickness). The main
+   star halves at every joint are far wider than this, so half-on-half
+   continuity is unchanged; only sub-limit edge dust is removed. */
+function contourEffWidth(pts){
+  var per = 0, i, a, b;
+  for (i = 0; i < pts.length; i++){
+    a = pts[i]; b = pts[(i + 1) % pts.length];
+    per += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return per > 0 ? 2 * polyArea(pts) / per : 0;
+}
+function sliverLimit(inp){ return Math.max(1.5, (inp.thick || 0) / 2); }
+function dropEdgeSlivers(holes, boundary, inp){
+  var limit = sliverLimit(inp), kept = [], dropped = 0;
+  // only small contours are dust: a long thin slot is a deliberate
+  // design element and is kept (and still measured in the web table)
+  var maxDim = Math.max(20, 8 * (inp.thick || 0));
+  holes.forEach(function(h){
+    if (contourEffWidth(h) >= limit){ kept.push(h); return; }
+    var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    h.forEach(function(pt){
+      if (pt[0] < lo[0]) lo[0] = pt[0]; if (pt[1] < lo[1]) lo[1] = pt[1];
+      if (pt[0] > hi[0]) hi[0] = pt[0]; if (pt[1] > hi[1]) hi[1] = pt[1];
+    });
+    if (Math.max(hi[0] - lo[0], hi[1] - lo[1]) <= maxDim){ dropped++; return; }
+    kept.push(h);
+  });
+  return {holes: kept, dropped: dropped, limit: limit};
+}
 function pieceGeometry(model, ring, pieceIdx, withPattern){
   var inp = model.inp, N = model.N;
   var range = pieceURange(model, ring, pieceIdx);
@@ -1048,7 +1087,7 @@ function pieceGeometry(model, ring, pieceIdx, withPattern){
   boundary = dedupe(boundary, 0.01);
 
   // pattern holes clipped to solid frame inset
-  var holes = [], framePoly = null;
+  var holes = [], framePoly = null, sliversDropped = 0;
   var cMid = (ring.Cb + ring.Ct) / 2;
   var du = cMid > 0 ? inp.frame * N / cMid : 0;
   var dv = ring.unitH > 0 ? inp.frame / ring.unitH : 0;
@@ -1075,6 +1114,10 @@ function pieceGeometry(model, ring, pieceIdx, withPattern){
         });
         holes = mergedHoles;
       }
+      // drop hair-thin edge fragments that would burn on the laser
+      var filtered = dropEdgeSlivers(holes, boundary, inp);
+      holes = filtered.holes;
+      sliversDropped = filtered.dropped;
     }
   }
 
@@ -1106,6 +1149,7 @@ function pieceGeometry(model, ring, pieceIdx, withPattern){
     marks: marks.map(function(segm){ return shift(segm); }),
     framePoly: framePoly ? shift(framePoly) : null,
     bboxW: maxX - minX, bboxH: maxY - minY,
+    sliversDropped: sliversDropped,
     u0: u0, u1: u1
   };
 }
@@ -1118,6 +1162,13 @@ function pieceGeometry(model, ring, pieceIdx, withPattern){
 function panelWeakestWeb(model, ring, p, bestSoFar){
   var g = pieceGeometry(model, ring, p, true);
   var holes = g.holes, bbs = holes.map(bboxOf), bd = Infinity;
+  var order = holes.map(function(_, i){ return i; }).sort(function(a, b){
+    return (bbs[a].x0 + bbs[a].x1) - (bbs[b].x0 + bbs[b].x1);
+  });
+  for (var k = 0; k + 1 < order.length; k++){
+    var dSeed = polyClosest(holes[order[k]], holes[order[k + 1]]).d;
+    if (dSeed < bd) bd = dSeed;
+  }
   for (var i = 0; i < holes.length; i++){
     for (var j = i + 1; j < holes.length; j++){
       var a = bbs[i], b = bbs[j];
@@ -1128,16 +1179,18 @@ function panelWeakestWeb(model, ring, p, bestSoFar){
       if (d < bd) bd = d;
     }
   }
-  return {d: bd, panel: pieceId(ring, p)};
+  return {d: bd, panel: pieceId(ring, p), slivers: g.sliversDropped || 0};
 }
 function weakestWeb(model){
-  var best = {d: Infinity, panel: null};
+  var best = {d: Infinity, panel: null}, rows = [], slivers = 0;
   model.rings.forEach(function(ring){
     for (var p = 0; p < ring.nPieces; p++){
-      var r = panelWeakestWeb(model, ring, p, best.d);
+      var r = panelWeakestWeb(model, ring, p, Infinity);
+      rows.push(r); slivers += r.slivers || 0;
       if (r.d < best.d) best = r;
     }
   });
+  best.rows = rows; best.slivers = slivers;
   return best;
 }
 function webWarningResult(model, best){
@@ -1153,7 +1206,10 @@ function webWarningResult(model, best){
       "، وصاج النقشة سمكه " + fmt(thick, 1) + " مم." +
       (bad ? " دي أرفع من سمك الصاج نفسه، وممكن تتحرق أو تتقطع في القص — ما تقصش الكل قبل ما تجرّب اللوحة دي، وكبّر مقاس النقشة أو قلّل سمك الصاج لو ينفع."
        : thin ? " دي قريبة من سمك الصاج، فبص عليها كويس في لوحة التجربة قبل القص الكامل، لأنها ممكن تتحرق أو تتلوى في القص."
-       : " دي أوسع من سمك الصاج بفرق مريح، فالوصلة مش هتبقى شعرة.")
+       : " دي أوسع من سمك الصاج بفرق مريح، فالوصلة مش هتبقى شعرة.") +
+      (best.slivers ? " وشيلنا من ملف القص " + fmt(best.slivers) +
+         " قصة شعرية صغيرة عرضها أقل من " + fmt(sliverLimit(model.inp), 1) +
+        " مم، عشان الليزر ما يحرقهاش." : "")
   };
 }
 var _webCache = {key: null, best: null};
@@ -1163,31 +1219,41 @@ function scheduleWeakestWeb(model){
   var key = importedTile ? null : JSON.stringify(model.inp);
   if (key && _webCache.key === key && _webCache.best){
     model.weakestWeb = _webCache.best;
+    model.webPerPanel = _webCache.best.rows || [];
     var cached = webWarningResult(model, _webCache.best);
     model.webWarning.level = cached.level;
     model.webWarning.text = cached.text;
+    if (typeof renderWebTable === "function") renderWebTable(model);
     return;
   }
   var pieces = [];
   model.rings.forEach(function(ring){
     for (var p = 0; p < ring.nPieces; p++) pieces.push({ring: ring, p: p});
   });
-  var idx = 0, best = {d: Infinity, panel: null};
+  var idx = 0, best = {d: Infinity, panel: null}, rows = [], slivers = 0;
+  model.webPerPanel = rows;
   function step(){
     if (typeof currentModel !== "undefined" && currentModel !== model) return;
     if (idx >= pieces.length){
+      best.rows = rows; best.slivers = slivers;
       model.weakestWeb = best;
+      model.webPerPanel = rows;
       if (key) _webCache = {key: key, best: best};
       var res = webWarningResult(model, best);
       model.webWarning.level = res.level;
       model.webWarning.text = res.text;
-      if (typeof currentModel !== "undefined" && currentModel === model &&
-          typeof renderWarnings === "function") renderWarnings(model);
+      if (typeof currentModel !== "undefined" && currentModel === model){
+        if (typeof renderWarnings === "function") renderWarnings(model);
+        if (typeof renderWebTable === "function") renderWebTable(model);
+      }
       return;
     }
     var it = pieces[idx++];
-    var r = panelWeakestWeb(model, it.ring, it.p, best.d);
-    if (r.d < best.d) best = r;
+    var r = panelWeakestWeb(model, it.ring, it.p, Infinity);
+    rows.push(r); slivers += r.slivers || 0;
+    if (r.d < best.d) best = {d: r.d, panel: r.panel};
+    if (typeof currentModel !== "undefined" && currentModel === model &&
+        typeof renderWebTable === "function") renderWebTable(model);
     setTimeout(step, 0);
   }
   setTimeout(step, 0);
@@ -1256,6 +1322,40 @@ function renderTable(model){
   $("ringsTable").innerHTML = "<table><thead><tr>" +
     head.map(function(h){ return "<th>" + h + "</th>"; }).join("") +
     "</tr></thead><tbody>" + rows + "</tbody></table>";
+}
+
+/* Weakest web per panel: same measured values as the warning above,
+   one row per panel so the shop can see every panel, not only the
+   weakest. Dangerous rows are marked in plain Egyptian. */
+function renderWebTable(model){
+  var box = $("webTable");
+  if (!box) return;
+  var rows = model.webPerPanel || [];
+  var total = model.totalPieces;
+  if (!rows.length){
+    box.innerHTML = '<p class="hint">بنقيس أضعف وصلة في كل لوحة دلوقتي، استنى ثواني والجدول هيظهر هنا.</p>';
+    return;
+  }
+  var thick = model.inp.thick;
+  var head = ["رقم اللوحة", "أضعف وصلة فيها (مم)", "الحالة"];
+  var body = rows.map(function(r){
+    var bad = thick > 0 && isFinite(r.d) && r.d < thick;
+    var thin = isFinite(r.d) && r.d < Math.max(5, 1.5 * thick);
+    var state = !isFinite(r.d) ? "مفيش فتحات متقاسة"
+      : bad ? "خطر: أرفع من سمك الصاج"
+      : thin ? "خد بالك: قريبة من سمك الصاج"
+      : "تمام";
+    var cells = [r.panel, isFinite(r.d) ? fmt(r.d, 2) : "—", state];
+    return '<tr' + (bad ? ' style="background:var(--bad-bg);color:var(--bad-ink)"'
+      : thin ? ' style="background:var(--warn-bg);color:var(--warn-ink)"' : "") + ">" +
+      cells.map(function(c, i){
+        return '<td data-l="' + head[i] + '"><span class="num">' + c + "</span></td>";
+      }).join("") + "</tr>";
+  }).join("");
+  box.innerHTML = (rows.length < total
+      ? '<p class="hint">اتقاس ' + fmt(rows.length) + " من " + fmt(total) + " لوحة لحد دلوقتي، والباقي بيكمل…</p>" : "") +
+    "<table><thead><tr>" + head.map(function(h){ return "<th>" + h + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + body + "</tbody></table>";
 }
 
 /* ================= 3D rotating column preview =================
@@ -5255,7 +5355,7 @@ function parseSvg(text){
 
 /* ================= Events ================= */
 
-/* ===== v3.3 input / validation / download layer ===== */
+/* ===== v3.4 input / validation / download layer ===== */
 var UNIT_FACTOR = {mm:1, cm:10, m:1000};
 var FIELD_LABEL = {dBot:"قطر العمود من تحت", dTop:"قطر العمود من فوق", len:"طول العمود", tilt:"زاوية ميل العمود عن الرأسي"};
 var confirmedSig = "";
@@ -5414,7 +5514,7 @@ function renderAll(){
     clearPreview("فيه مقاس محتاج يتصلّح الأول — شوف التنبيه اللي تحت.");
     renderWarnings(model); saveState(); return;
   }
-  renderStats(model); renderTable(model); renderColumn(model); renderPiece(model); renderHilals(model);
+  renderStats(model); renderTable(model); renderWebTable(model); renderColumn(model); renderPiece(model); renderHilals(model);
   $("cardAllInfo").innerHTML = "كل اللوحات (<span class=\"num\">" + model.totalPieces + "</span> لوحة في <span class=\"num\">" + model.rings.length + "</span> دوريات) على ألواح 1500×3000 مرقمة، طبقات CUT وPATTERN وMARK وSHEET، بالمليمتر.";
   $("cardHilalInfo").innerHTML = "<span class=\"num\">" + model.hilals.pieces.length + "</span> قطعة هلالات مترقمة على <span class=\"num\">" + model.hilals.sheets.length + "</span> لوح صاج " + fmt(inp.hilalThick) + " مم.";
   var b = $("exampleBanner");
@@ -5530,7 +5630,7 @@ function exportTrialDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, 0));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "TRIAL PANEL " + pieceId(ring, 0) + " - CUT AND ROLL THIS ONE FIRST - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-1-1-trial-v3.3.dxf", dxfDocument(s), "application/dxf");
+  download("panel-1-1-trial-v3.4.dxf", dxfDocument(s), "application/dxf");
 }
 function exportTrialHilalDxf(){
   var model = currentModel; if (!model || model.errors.length || !model.hilals.pieces.length) return;
@@ -5540,7 +5640,7 @@ function exportTrialHilalDxf(){
   s += dxfPoly(pc.band.poly, "CUT", true, mg, mg);
   s += dxfLabel(mg + pc.band.labelPt[0], mg + pc.band.labelPt[1], 24, pc.id);
   s += dxfText(mg, mg + pc.band.bboxH + 40, 40, "TRIAL HILALA " + pc.id + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - TRY THIS ONE FIRST", "MARK");
-  download("hilala-trial-v3.3.dxf", dxfDocument(s), "application/dxf");
+  download("hilala-trial-v3.4.dxf", dxfDocument(s), "application/dxf");
 }
 function exportPieceDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5549,7 +5649,7 @@ function exportPieceDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, selPiece));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "PANEL " + pieceId(ring, selPiece) + " - DORIA " + (ring.idx+1) + " PIECE " + (selPiece+1) + " OF " + ring.nPieces + " - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-" + pieceId(ring, selPiece) + "-v3.3.dxf", dxfDocument(s), "application/dxf");
+  download("panel-" + pieceId(ring, selPiece) + "-v3.4.dxf", dxfDocument(s), "application/dxf");
 }
 function exportAllDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5565,7 +5665,7 @@ function exportAllDxf(){
     s += pieceEntities(g, ox + mg, oy + mg, pieceId(it.ring, it.p));
     s += dxfText(ox + mg, oy + inp.sheetW - mg - 55, 45, "SHEET " + (idx+1) + " - PANEL " + pieceId(it.ring, it.p) + " - DORIA " + (it.ring.idx+1) + " PIECE " + (it.p+1) + " OF " + it.ring.nPieces, "MARK");
   });
-  download("panels-all-v3.3.dxf", dxfDocument(s), "application/dxf");
+  download("panels-all-v3.4.dxf", dxfDocument(s), "application/dxf");
 }
 function exportHilalDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5582,7 +5682,7 @@ function exportHilalDxf(){
     });
     s += dxfText(ox + inp.margin, oy + inp.sheetW + 40, 50, "HILALAT SHEET " + (idx+1) + " OF " + hil.sheets.length + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - " + sheet.length + " PIECES", "MARK");
   });
-  download("hilalat-" + inp.hilalThick + "mm-v3.3.dxf", dxfDocument(s), "application/dxf");
+  download("hilalat-" + inp.hilalThick + "mm-v3.4.dxf", dxfDocument(s), "application/dxf");
 }
 function svgForPieces(model, list){
   var inp = model.inp, mg = inp.margin;
@@ -5606,19 +5706,19 @@ function svgForPieces(model, list){
 function exportPieceSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var ring = model.rings[selRing];
-  download("panel-" + pieceId(ring, selPiece) + "-v3.3.svg",
+  download("panel-" + pieceId(ring, selPiece) + "-v3.4.svg",
     svgForPieces(model, [{ring: ring, p: selPiece}]), "image/svg+xml");
 }
 function exportAllSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var list = [];
   model.rings.forEach(function(ring){ for (var p = 0; p < ring.nPieces; p++) list.push({ring: ring, p: p}); });
-  download("panels-all-v3.3.svg", svgForPieces(model, list), "image/svg+xml");
+  download("panels-all-v3.4.svg", svgForPieces(model, list), "image/svg+xml");
 }
 function exportCsv(){
   var model = currentModel; if (!model || model.errors.length) return;
   var inp = model.inp, lines = [];
-  lines.push("قائمة قص عمود النقشة v3.3");
+  lines.push("قائمة قص عمود النقشة v3.4");
   lines.push("تحذير,جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل");
   lines.push("قطر تحت (مم)," + inp.dBot + ",قطر فوق (مم)," + inp.dTop + " (مش مؤكد),الطول على المحور (مم)," + inp.len + ",زاوية ميل العمود عن الرأسي (درجة)," + inp.tilt + ",ميل جوانب المخروط (درجة)," + model.taperDeg.toFixed(2));
   lines.push("سمك صاج النقشة (مم)," + inp.thick + " (مش مؤكد),اللوح (مم)," + inp.sheetL + "x" + inp.sheetW + ",الفاصل بين اللوحات (مم)," + inp.gap + ",طريقة الفرد," + (inp.method === "sector" ? "قطاع دائري" : "شبه منحرف"));
@@ -5643,11 +5743,11 @@ function exportCsv(){
   model.hilals.pieces.forEach(function(pc){
     lines.push([pc.id, "H" + pc.band.no, pc.band.where, pc.band.D.toFixed(1), pc.band.arc.toFixed(1), inp.hilalWidth, pc.sheet].join(","));
   });
-  download("cut-list-v3.3.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  download("cut-list-v3.4.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
 }
 
 
-/* ===== v3.3 init ===== */
+/* ===== v3.4 init ===== */
 var debounce = null;
 function scheduleRender(){ clearTimeout(debounce); debounce = setTimeout(renderAll, 100); }
 ["dBot","dTop","len","tilt","thick","diaType","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
