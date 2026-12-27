@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>فرد عمود النقشة v3.4</title>
+<title>فرد عمود النقشة v3.5</title>
 <style>
 :root{--bg:#e9edf1;--surface:#fff;--surface2:#f2f5f8;--ink:#16232e;--muted:#52636f;--line:#cfd9e1;--steel:#16324a;--steel2:#1f4a6b;--accent:#e86a17;--accent-ink:#fff;--ok:#177245;--warn-bg:#fff4e0;--warn-line:#e8b34b;--warn-ink:#6b4a00;--bad-bg:#fdecea;--bad-line:#d9534f;--bad-ink:#7a1f1c;--sheet:#fbfcfd;--sheet-line:#8fa3b3;--radius:18px}
 @media(prefers-color-scheme:dark){:root{--bg:#10161c;--surface:#18222b;--surface2:#1e2a35;--ink:#e8eef3;--muted:#a7bac8;--line:#2c3c49;--steel:#8fc0e4;--steel2:#a8cbe6;--accent:#f07d2b;--ok:#4cc38a;--warn-bg:#3a2f14;--warn-line:#a87f24;--warn-ink:#f2d492;--bad-bg:#3d1d1b;--bad-line:#b04a45;--bad-ink:#f3b8b4;--sheet:#141d25;--sheet-line:#4a6072}}
@@ -23,7 +23,7 @@ h1{font-size:28px;line-height:1.35;margin:4px 0 6px;color:var(--steel)}
 .step-head .step-num{width:44px;height:44px;font-size:22px;margin:0}
 .step-head h2{font-size:23px;margin:0;color:var(--steel)}
 .step-sub{margin:0 0 16px;color:var(--muted)}
-.panel h3{font-size:17px;margin:20px 0 10px;color:var(--steel2)}
+.panel h3{font-size:17px;margin:15px 0 10px;color:var(--steel2)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
 @media(max-width:560px){.fields{grid-template-columns:1fr}h1{font-size:24px}}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -119,7 +119,7 @@ details.panel .details-body{padding:0 18px 20px}
 </head>
 <body>
 <div class="wrap">
-<h1>فرد عمود النقشة <span class="num">v3.4</span></h1>
+<h1>فرد عمود النقشة <span class="num">v3.5</span></h1>
 <p class="lead">اكتب مقاسات العمود، شوفه بيلف قدامك، وبعدين نزّل ملف القص. النقشة الأصلية متصلة على العمود كله والنجوم بتكمل بين اللوحات.</p>
 <nav class="stepsbar no-print" aria-label="خطوات البرنامج">
 <button type="button" data-goto="step1"><span class="step-num">١</span>المقاسات</button>
@@ -156,6 +156,12 @@ details.panel .details-body{padding:0 18px 20px}
 <p class="help">صفر يعني العمود واقف عمودي. دي زاوية ميل العمود كله، مش ميل جوانبه. <span class="conv" id="conv-tilt"></span></p>
 <p class="help" id="taperInfo"></p>
 <p class="ferr" id="err-tilt"></p>
+</div>
+<div class="field">
+<label for="ringH">ارتفاع الدورية (الحتة)</label>
+<div class="inrow" id="row-ringH"><input id="ringH" type="text" inputmode="decimal" value="147" autocomplete="off"><span class="unit">سم</span></div>
+<p class="help">المضبوط 147 سم عشان الحتة تستغل عرض اللوح المتر ونص ويتبقى هامش أمان. آخر دورية ممكن تبقى أقصر عشان الطول يقفل على القد. <span class="conv" id="conv-ringH"></span></p>
+<p class="ferr" id="err-ringH"></p>
 </div>
 </div>
 <div id="confirmBox" class="alert" style="display:none"></div>
@@ -227,6 +233,7 @@ details.panel .details-body{padding:0 18px 20px}
 <div class="card"><h3>لوحة واحدة DXF / SVG</h3><p>اللوحة المختارة في المعاينة فوق، لوحدها. تنفع للتجربة أو إعادة قطعة.</p><button type="button" id="dlPieceDxf">نزّل اللوحة المختارة DXF (يفتح سوليد وأوتوكاد)</button><button type="button" id="dlPieceSvg">نزّل اللوحة المختارة SVG</button></div>
 <div class="card"><h3>كل اللوحات SVG</h3><p>رسم كل اللوحات في ملف واحد للمعاينة والمراجعة على الشاشة.</p><button type="button" id="dlAllSvg">نزّل كل اللوحات SVG</button></div>
 <div class="card"><h3>قائمة القص CSV</h3><p>جدول اللوحات والهلالات بالأرقام، يفتح في Excel.</p><button type="button" id="dlCsv">نزّل قائمة القص CSV</button></div>
+<div class="card"><h3>نموذج 3D للسوليد</h3><p>العمود كله مجسّم بالألوان بصيغة 3MF، النقشة فتحات حقيقية في الصاج والهلالات بلون مختلف. للعرض والمراجعة على السوليد، مش للقص.</p><button type="button" class="primary" id="dlModel3d">نزّل نموذج 3D للسوليد</button></div>
 <div class="card"><h3>استيراد نقشة تانية</h3><p>لو عندك وحدة نقشة DXF أو SVG بخطوط مقفولة، حمّلها هنا بدل النقشة الأصلية.</p><button type="button" id="importBtn">استيراد نقشة DXF / SVG</button><button type="button" id="resetPatternBtn" class="btn-small" disabled>رجوع للنقشة الأصلية</button><input type="file" id="patternFile" accept=".dxf,.svg" hidden><p class="status" id="patternStatus">النقشة الحالية: النقشة الأصلية.</p></div>
 </div>
 <div id="dlStatus" class="dlstatus" role="status" aria-live="polite"></div>
@@ -249,7 +256,7 @@ details.panel .details-body{padding:0 18px 20px}
 <div class="field"><label for="diaType">القطر اللي كتبته ده إيه؟</label><select id="diaType"><option value="outer" selected>القطر من بره</option><option value="inner">القطر من جوه</option><option value="mid">قطر خط المنتصف</option></select></div>
 <div class="field"><label for="sheetW">عرض اللوح</label><div class="inrow"><input id="sheetW" type="text" inputmode="decimal" value="1500"><span class="unit">مم</span></div></div>
 <div class="field"><label for="sheetL">طول اللوح</label><div class="inrow"><input id="sheetL" type="text" inputmode="decimal" value="3000"><span class="unit">مم</span></div></div>
-<div class="field"><label for="margin">هامش أمان من حافة اللوح</label><div class="inrow"><input id="margin" type="text" inputmode="decimal" value="20"><span class="unit">مم</span></div></div>
+<div class="field"><label for="margin">هامش أمان من حافة اللوح</label><div class="inrow"><input id="margin" type="text" inputmode="decimal" value="15"><span class="unit">مم</span></div></div>
 <div class="field"><label for="overlap">زيادة عند وصلة اللحام</label><div class="inrow"><input id="overlap" type="text" inputmode="decimal" value="0"><span class="unit">مم</span></div><p class="help">سيبها صفر لو الوصلة على القد.</p></div>
 <div class="field wide"><label for="frame">شريط سليم حول النقشة عند الحواف</label><div class="inrow"><input id="frame" type="text" inputmode="decimal" value="0"><span class="unit">مم</span></div><p class="help">سيبه صفر عشان النجوم توصل للحافة وتكمل مع اللي جنبها.</p></div>
 </div>
@@ -267,7 +274,7 @@ details.panel .details-body{padding:0 18px 20px}
 </div>
 </details>
 <details class="panel" aria-label="أرقام زيادة"><summary>أرقام زيادة لو عاوز تعرفها</summary><div class="details-body"><div class="stats" id="stats"></div></div></details>
-<footer class="app-footer">فرد عمود النقشة <span class="num">v3.4</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
+<footer class="app-footer">فرد عمود النقشة <span class="num">v3.5</span> — جرّب لوحة وهلالة واحدة قبل القص الكامل</footer>
 </div>
 
 <script>
@@ -722,6 +729,7 @@ function computeModel(inp){
   bad(!(inp.hilalWidth > 0), "عرض الهلالة لازم يكون أكبر من صفر، والمعتاد 40 مم.");
   bad(!(inp.hilalLen >= 100), "طول قطعة الهلالة لازم يكون 100 مم على الأقل، والمعتاد 350 مم.");
   bad(!(inp.hilalThick > 0), "سمك صاج الهلالات لازم يكون أكبر من صفر.");
+  bad(!(inp.ringH > 0), "اكتب ارتفاع الدورية، ولازم يكون أكبر من صفر، والمعتاد 147 سم.");
   if (errors.length) return {errors: errors, warnings: warnings, inp: inp};
 
   // mid-surface diameters
@@ -756,15 +764,68 @@ function computeModel(inp){
   if (importedTile && dev > 0.20) warnings.push({level:"warn", text:"مقاس وحدة النقشة الفعلي بقى حوالي " + fmt(unitAvg) + " مم، وهو بعيد عن اللي كتبته (" + fmt(inp.unitTarget) + " مم). لو مش عاجبك، غيّر مقاس الوحدة في الخطوة التانية."});
   if (importedTile && N < 3) warnings.push({level:"warn", text:"النقشة هتتكرر " + N + " مرات بس حوالين العمود، فشكلها هيتشدّ ويتغيّر مع اللف. صغّر مقاس الوحدة لو عاوز تكرارات أكتر."});
 
-  // دوريات: equal slant, with the confirmed gap left between one دورية
-  // and the next, so panel slant + gaps = total slant exactly
+  // دوريات: full-height rings at the height the shop asked for
+  // (default 1470 mm, so a panel uses the 1500 mm sheet width with a
+  // 15 mm safety margin each side), with the confirmed gap between
+  // rings. Equal rings cannot hit 1470 on every column length (on
+  // 11 m they came out 1371 mm), so the last ring takes the remainder;
+  // a tiny remainder is shared between the last two rings instead of
+  // leaving a sliver ring. Heights + gaps = total slant exactly, and
+  // the pattern field is global, so continuity is unchanged.
   var gap = inp.gap;
-  var nRings = 1;
-  while ((slantTotal - (nRings - 1) * gap) / nRings > usableW) nRings++;
-  var sRing = (slantTotal - (nRings - 1) * gap) / nRings;
-  var rings = [], totalPieces = 0, netArea = 0;
+  var ringCap = Math.min(inp.ringH, usableW);
+  // On a tapered column the flat sector panel is taller than the ring
+  // slant (arc sagitta), so cap the slant such that the panel's outer
+  // height on the sheet is the requested height. Cylinder: no change.
+  (function(){
+    var drTot = Math.abs(DmB - DmT) / 2;
+    if (drTot < 1e-9 || inp.method === "trap") return;
+    var rb = Math.max(DmB, DmT) / 2;
+    var cMax0 = PI * Math.max(DmB, DmT);
+    var nP = 1;
+    while ((cMax0 - nP * gap) / nP + inp.overlap > usableL) nP++;
+    function bboxH(slant){
+      var dr = drTot * slant / slantTotal;
+      if (dr < 1e-9) return slant;
+      var R1 = slant * rb / dr;
+      var a = PI * dr / (slant * nP);
+      return slant * Math.cos(a) + R1 * (1 - Math.cos(a));
+    }
+    if (bboxH(ringCap) <= usableW + 0.5) return;
+    var lo = 50, hi = ringCap;
+    for (var it = 0; it < 40; it++){
+      var mid = (lo + hi) / 2;
+      if (bboxH(mid) > usableW) hi = mid; else lo = mid;
+    }
+    ringCap = lo;
+  })();
+  if (inp.ringH > usableW)
+    warnings.push({level:"warn", text:"ارتفاع الدورية اللي كتبته " + fmt(inp.ringH) + " مم أكبر من اللي يدخل عرض اللوح بعد الهامش (" + fmt(usableW) + " مم)، فالبرنامج وقّفه عند " + fmt(usableW) + " مم عشان اللوحة تدخل اللوح. قلّل هامش الأمان من الإعدادات الإضافية لو عاوز أكبر من كده."});
+  var ringHeights = [];
+  if (slantTotal <= ringCap){
+    ringHeights = [slantTotal];
+  } else {
+    var nFull = Math.floor((slantTotal + gap) / (ringCap + gap));
+    var rem = slantTotal - nFull * ringCap - nFull * gap;
+    if (rem <= 1){
+      for (var rf = 0; rf < nFull; rf++) ringHeights.push(ringCap);
+      ringHeights[nFull - 1] += rem;
+    } else if (rem >= ringCap * 0.55 || nFull < 2){
+      for (var rf2 = 0; rf2 < nFull; rf2++) ringHeights.push(ringCap);
+      ringHeights.push(rem);
+    } else {
+      for (var rf3 = 0; rf3 < nFull - 1; rf3++) ringHeights.push(ringCap);
+      var lastTwo = (slantTotal - (nFull - 1) * ringCap - nFull * gap) / 2;
+      ringHeights.push(lastTwo, lastTwo);
+    }
+  }
+  var nRings = ringHeights.length;
+  var sRing = Math.max.apply(null, ringHeights);
+  var rings = [], totalPieces = 0, netArea = 0, sCursor = 0;
   for (var i = 0; i < nRings; i++){
-    var s0 = i * (sRing + gap), s1 = s0 + sRing;
+    var sRingI = ringHeights[i];
+    var s0 = sCursor, s1 = s0 + sRingI;
+    sCursor = s1 + gap;
     var f0 = s0 / slantTotal, f1 = s1 / slantTotal;
     var Db = DmB + (DmT - DmB) * f0;
     var Dt = DmB + (DmT - DmB) * f1;
@@ -772,23 +833,23 @@ function computeModel(inp){
     var cMax = Math.max(Cb, Ct);
     var nPieces = 1; // each piece loses one gap around the circumference
     while ((cMax - nPieces * gap) / nPieces + inp.overlap > usableL) nPieces++;
-    var m = Math.max(1, Math.round(sRing / inp.unitTarget));
+    var m = Math.max(1, Math.round(sRingI / inp.unitTarget));
     if (m > 240) m = 240;
     var rb = Db/2, rt = Dt/2, dr = rb - rt;
     var R1 = null, R2 = null, Phi = null;
     if (Math.abs(dr) > 1e-9){
-      R1 = sRing * rb / dr;
-      R2 = sRing * rt / dr;
-      Phi = 2 * PI * dr / sRing;
+      R1 = sRingI * rb / dr;
+      R2 = sRingI * rt / dr;
+      Phi = 2 * PI * dr / sRingI;
     }
     rings.push({
-      idx: i, Db: Db, Dt: Dt, Cb: Cb, Ct: Ct, slant: sRing,
+      idx: i, Db: Db, Dt: Dt, Cb: Cb, Ct: Ct, slant: sRingI,
       nPieces: nPieces, m: m, rb: rb, rt: rt, R1: R1, R2: R2, Phi: Phi,
-      unitArcB: Cb / N, unitArcT: Ct / N, unitH: sRing / m,
+      unitArcB: Cb / N, unitArcT: Ct / N, unitH: sRingI / m,
       s0: s0, s1: s1, t0: f0, t1: f1
     });
     totalPieces += nPieces;
-    netArea += ((Cb + Ct) / 2 - nPieces * gap + nPieces * inp.overlap) * sRing;
+    netArea += ((Cb + Ct) / 2 - nPieces * gap + nPieces * inp.overlap) * sRingI;
   }
   if (totalPieces > 500) warnings.push({level:"warn", text:"عدد القطع كبير قوي (" + totalPieces + " قطعة)، وملف القص ممكن يبقى تقيل على برنامج مكنة الليزر."});
   if (2 * inp.frame >= sRing) warnings.push({level:"bad", text:"الشريط السليم حول النقشة (" + fmt(inp.frame) + " مم من كل جهة) كبير قوي على طول الدورية (" + fmt(sRing) + " مم)، فالنقشة مش هتظهر. قلّله من الإعدادات الإضافية."});
@@ -819,7 +880,7 @@ function computeModel(inp){
     DmB: DmB, DmT: DmT, slantTotal: slantTotal, taperDeg: taperDeg,
     vertH: vertH, horiz: horiz, N: N, unitAvg: unitAvg,
     usableW: usableW, usableL: usableL,
-    rings: rings, totalPieces: totalPieces, netArea: netArea
+    rings: rings, totalPieces: totalPieces, netArea: netArea, ringHeights: ringHeights, ringCap: ringCap
   };
   model.hilals = computeHilals(model);
   model.hilals.warnings.forEach(function(w){ warnings.push(w); });
@@ -1010,7 +1071,7 @@ function computeHilals(model){
   return {bands: bands, pieces: pieces, sheets: sheets, warnings: warnings};
 }
 
-/* ===== Edge sliver filter (v3.4) =====
+/* ===== Edge sliver filter (v3.5) =====
    A hole clipped by a panel edge can leave a tiny fragment contour at
    the edge (a few mm across, effective width 2*area/perimeter under
    1.5 mm on 3 mm sheet): the laser pierce burns it ragged. Drop those
@@ -1877,7 +1938,9 @@ function renderSummary(model){
     (allFit
       ? "، وكل لوحة تدخل " + sheetPhrase + "."
       : "، بس فيه لوحة مش داخلة اللوح — شوف التنبيه اللي تحت قبل ما تنزّل الملف.");
-  sub.innerHTML = "بين كل لوحة والتانية فاصل " + numSpan(inp.gap) + " مم، والترقيم دورية-قطعة زي " +
+  var hMin = Math.min.apply(null, model.ringHeights);
+  var hPanel = Math.max.apply(null, model.rings.map(function(r){ return r.bboxH; }));
+  sub.innerHTML = "ارتفاع الحتة على اللوح " + numSpan(hPanel) + " مم" + (model.ringHeights.some(function(h){ return h < hPanel - 60; }) ? " وآخر دوريات أقصر (" + numSpan(hMin) + " مم) عشان الطول يقفل على القد" : "") + ". بين كل لوحة والتانية فاصل " + numSpan(inp.gap) + " مم، والترقيم دورية-قطعة زي " +
     '<span class="num">1-1</span> و<span class="num">1-2</span>، و' +
     (importedTile
       ? "النقشة المستوردة هتتكرر " + numSpan(model.N) + " مرات حوالين العمود."
@@ -5355,7 +5418,7 @@ function parseSvg(text){
 
 /* ================= Events ================= */
 
-/* ===== v3.4 input / validation / download layer ===== */
+/* ===== v3.5 input / validation / download layer ===== */
 var UNIT_FACTOR = {mm:1, cm:10, m:1000};
 var FIELD_LABEL = {dBot:"قطر العمود من تحت", dTop:"قطر العمود من فوق", len:"طول العمود", tilt:"زاوية ميل العمود عن الرأسي"};
 var confirmedSig = "";
@@ -5389,7 +5452,7 @@ function readInputs(){
     sheetW: advNum("sheetW"), sheetL: advNum("sheetL"), margin: advNum("margin"),
     overlap: advNum("overlap"), frame: advNum("frame"),
     unitTarget: advNum("unitTarget"), repeatsAround: Math.round(advNum("repeatsAround")) || 0,
-    gap: advNum("gap"), hilalWidth: advNum("hilalWidth"), hilalLen: advNum("hilalLen"), hilalThick: advNum("hilalThick"),
+    gap: advNum("gap"), ringH: parseNum($("ringH").value) * 10, hilalWidth: advNum("hilalWidth"), hilalLen: advNum("hilalLen"), hilalThick: advNum("hilalThick"),
     method: method ? method.value : "sector"
   };
 }
@@ -5409,7 +5472,7 @@ function validateMain(inp){
   if (!errors.dBot && inp.dBot > 10000) errors.dBot = "قطر العمود من تحت " + fmt(inp.dBot) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
   if (!errors.dTop && inp.dTop > 10000) errors.dTop = "قطر العمود من فوق " + fmt(inp.dTop) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
   if (!errors.len && inp.len > 30000) errors.len = "طول العمود " + fmt(inp.len) + " مم كبير قوي ومش معقول — راجع الوحدة، ده وقف نهائي مش تأكيد.";
-  var adv = [["thick","سمك صاج النقشة"],["sheetW","عرض اللوح"],["sheetL","طول اللوح"],["margin","هامش الأمان"],["overlap","زيادة اللحام"],["frame","الشريط السليم"],["unitTarget","مقاس وحدة النقشة"],["gap","الفاصل بين اللوحات"],["hilalWidth","عرض الهلالة"],["hilalLen","طول قطعة الهلالة"],["hilalThick","سمك صاج الهلالات"]];
+  var adv = [["thick","سمك صاج النقشة"],["sheetW","عرض اللوح"],["sheetL","طول اللوح"],["margin","هامش الأمان"],["overlap","زيادة اللحام"],["frame","الشريط السليم"],["unitTarget","مقاس وحدة النقشة"],["gap","الفاصل بين اللوحات"],["hilalWidth","عرض الهلالة"],["hilalLen","طول قطعة الهلالة"],["hilalThick","سمك صاج الهلالات"],["ringH","ارتفاع الدورية"]];
   adv.forEach(function(p){
     if (!isFinite(inp[p[0]])) errors.adv = (errors.adv || "") + p[1] + " في الإعدادات الإضافية مكتوب غلط. ";
   });
@@ -5437,6 +5500,7 @@ function updateConversions(){
   });
   var t = parseNum($("tilt").value), tc = $("conv-tilt");
   if (tc) tc.textContent = !isFinite(t) ? "" : (t === 0 ? "= عمودي تمامًا" : "= مايل " + fmt(t) + " درجة عن الرأسي");
+  var rh = $("conv-ringH"); if (rh) rh.textContent = convText(parseNum($("ringH").value) * 10);
   var ut = $("conv-unitTarget");
   if (ut) ut.textContent = convText(advNum("unitTarget"));
   var inp = readInputs(), ti = $("taperInfo");
@@ -5455,7 +5519,7 @@ function showFieldErrors(errors){
   });
 }
 function setDlEnabled(ok){
-  ["dlAllDxf","dlHilalDxf","dlPieceDxf","dlPieceSvg","dlAllSvg","dlCsv","dlTrialDxf","dlTrialHilal"].forEach(function(id){
+  ["dlAllDxf","dlHilalDxf","dlPieceDxf","dlPieceSvg","dlAllSvg","dlCsv","dlTrialDxf","dlTrialHilal","dlModel3d"].forEach(function(id){
     if ($(id)) $(id).disabled = !ok;
   });
 }
@@ -5471,7 +5535,7 @@ function clearPreview(msg){
 function saveState(){
   try {
     var st = {exampleMode: exampleMode};
-    ["dBot","dTop","len","tilt","thick","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"].forEach(function(id){ st[id] = $(id).value; });
+    ["dBot","dTop","len","tilt","ringH","thick","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"].forEach(function(id){ st[id] = $(id).value; });
     ["dBot","dTop","len"].forEach(function(id){ st["unit-" + id] = $("unit-" + id).value; });
     st.diaType = $("diaType").value;
     var m = document.querySelector('input[name="method"]:checked'); st.method = m ? m.value : "sector";
@@ -5622,6 +5686,307 @@ function gateFull(label, fn){
   $("fcTrial").addEventListener("click", function(){ box.style.display = "none"; exportTrialDxf(); });
 }
 
+/* ===== 3D model export (3MF, coloured) =====
+   The whole column as a coloured mesh SolidWorks can open for viewing:
+   real pattern openings cut through a shell of the entered sheet
+   thickness, crescent bands in a second colour. The surface is
+   rasterised on a coarse grid (15 mm and up on big columns) in panel space (scanline against the
+   same hole contours as the cut file), so hole edges are stepped by
+   up to one grid cell — a viewing model, never a cutting file.
+   3MF carries millimetre units and per-triangle material colours. */
+function crc32Bytes(bytes){
+  var table = crc32Bytes.table;
+  if (!table){
+    table = crc32Bytes.table = [];
+    for (var n = 0; n < 256; n++){
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++)
+    crc = table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(entries){
+  // entries: [{name, bytes:Uint8Array}] stored (no compression)
+  var chunks = [], central = [], offset = 0;
+  function u16(v){ return [v & 255, (v >>> 8) & 255]; }
+  function u32(v){ return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+  entries.forEach(function(e){
+    var name = new TextEncoder().encode(e.name);
+    var crc = crc32Bytes(e.bytes), size = e.bytes.length;
+    var data = e.data || e.bytes, method = e.data ? 8 : 0;
+    var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(method),
+      u16(0), u16(0x21), u32(crc), u32(data.length), u32(size), u16(name.length), u16(0));
+    chunks.push(new Uint8Array(local), name, data);
+    central.push({name: name, crc: crc, size: size, csize: data.length, method: method, offset: offset});
+    offset += local.length + name.length + data.length;
+  });
+  var cdStart = offset;
+  central.forEach(function(c){
+    var rec = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(c.method),
+      u16(0), u16(0x21), u32(c.crc), u32(c.csize), u32(c.size),
+      u16(c.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset));
+    chunks.push(new Uint8Array(rec), c.name);
+    offset += rec.length + c.name.length;
+  });
+  var end = [].concat(u32(0x06054b50), u16(0), u16(0), u16(central.length),
+    u16(central.length), u32(offset - cdStart), u32(cdStart), u16(0));
+  chunks.push(new Uint8Array(end));
+  var total = chunks.reduce(function(a, c){ return a + c.length; }, 0);
+  var out = new Uint8Array(total), pos = 0;
+  chunks.forEach(function(c){ out.set(c, pos); pos += c.length; });
+  return out;
+}
+function buildModel3mf(model){
+  var inp = model.inp, N = model.N;
+  var thick = Math.max(inp.thick || 0, 1);
+  var tilt = inp.tilt * PI / 180, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+  var verts = [], vertIndex = {}, tris = []; // tris: [a,b,c,material]
+  function radiusAt(s){
+    return (model.DmB + (model.DmT - model.DmB) * s / model.slantTotal) / 2;
+  }
+  function point(u, s, radialOff){
+    var theta = 2 * PI * u / N;
+    var R = Math.max(radiusAt(s) + radialOff, 0.5);
+    var z = s * inp.len / model.slantTotal;
+    var x = R * Math.cos(theta), y = R * Math.sin(theta);
+    return [x, y * cosT - z * sinT, y * sinT + z * cosT];
+  }
+  function vIdx(p){
+    var key = p[0].toFixed(1) + "," + p[1].toFixed(1) + "," + p[2].toFixed(1);
+    var idx = vertIndex[key];
+    if (idx === undefined){ idx = verts.length; verts.push(p); vertIndex[key] = idx; }
+    return idx;
+  }
+  function tri(a, b, c, mat){
+    if (a !== b && b !== c && a !== c) tris.push([a, b, c, mat]);
+  }
+  function quad(a, b, c, d, mat){ tri(a, b, c, mat); tri(a, c, d, mat); }
+  var CELL = Math.max(15, Math.sqrt(Math.PI * (model.DmB + model.DmT) / 2 * model.slantTotal / 90000));
+  model.rings.forEach(function(ring){
+    var cMid = (ring.Cb + ring.Ct) / 2;
+    var du = cMid > 0 ? inp.frame * N / cMid : 0;
+    var dv = ring.unitH > 0 ? inp.frame / ring.unitH : 0;
+    for (var q = 0; q < ring.nPieces; q++){
+      var rg = pieceURange(model, ring, q);
+      var rect = {x0: rg.u0 + du, x1: rg.u1 - du, y0: dv, y1: ring.m - dv};
+      if (rect.x1 <= rect.x0 || rect.y1 <= rect.y0) continue;
+      var wMm = (rect.x1 - rect.x0) * cMid / N;
+      var hMm = (rect.y1 - rect.y0) / ring.m * ring.slant;
+      var nx = Math.max(2, Math.round(wMm / CELL));
+      var ny = Math.max(2, Math.round(hMm / CELL));
+      // holes in local panel mm
+      var holesMm = patternHolesUV(model, ring, rg.u0, rg.u1, rect, {maxSeg: 0.25}).map(function(uv){
+        return uv.map(function(pt){
+          return [(pt[0] - rect.x0) * cMid / N,
+                  (pt[1] - rect.y0) / ring.m * ring.slant];
+        });
+      });
+      holesMm = dropEdgeSlivers(holesMm, null, inp).holes;
+      // scanline classification
+      var inside = [];
+      for (var j = 0; j < ny; j++){
+        var yc = (j + 0.5) * hMm / ny, xs = [];
+        holesMm.forEach(function(h){
+          for (var e = 0; e < h.length; e++){
+            var a = h[e], b = h[(e + 1) % h.length];
+            if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc))
+              xs.push(a[0] + (yc - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+          }
+        });
+        xs.sort(function(p, r){ return p - r; });
+        var row = new Uint8Array(nx);
+        for (var i = 0; i < nx; i++){
+          var xc = (i + 0.5) * wMm / nx, cnt = 0;
+          for (var t = 0; t < xs.length; t++) if (xs[t] < xc) cnt++;
+          row[i] = (cnt % 2 === 0) ? 1 : 0;
+        }
+        inside.push(row);
+      }
+      function gridPt(i, j, off){
+        var u = rect.x0 + (rect.x1 - rect.x0) * i / nx;
+        var v = rect.y0 + (rect.y1 - rect.y0) * j / ny;
+        return vIdx(point(u, ring.s0 + v / ring.m * ring.slant, off));
+      }
+      // outer + inner faces, horizontal runs merged
+      for (var j2 = 0; j2 < ny; j2++){
+        var i2 = 0;
+        while (i2 < nx){
+          if (!inside[j2][i2]){ i2++; continue; }
+          var iEnd = i2;
+          while (iEnd + 1 < nx && inside[j2][iEnd + 1]) iEnd++;
+          quad(gridPt(i2, j2, thick/2), gridPt(iEnd+1, j2, thick/2),
+               gridPt(iEnd+1, j2+1, thick/2), gridPt(i2, j2+1, thick/2), 0);
+          quad(gridPt(i2, j2, -thick/2), gridPt(i2, j2+1, -thick/2),
+               gridPt(iEnd+1, j2+1, -thick/2), gridPt(iEnd+1, j2, -thick/2), 0);
+          i2 = iEnd + 1;
+        }
+      }
+      // walls along horizontal grid lines where inside changes
+      for (var j3 = 0; j3 <= ny; j3++){
+        var i3 = 0;
+        while (i3 < nx){
+          var below = j3 > 0 ? inside[j3-1][i3] : 0;
+          var above = j3 < ny ? inside[j3][i3] : 0;
+          if (below === above){ i3++; continue; }
+          var iE = i3;
+          while (iE + 1 < nx){
+            var b2 = j3 > 0 ? inside[j3-1][iE+1] : 0;
+            var a2 = j3 < ny ? inside[j3][iE+1] : 0;
+            if (b2 !== below || a2 !== above) break;
+            iE++;
+          }
+          if (above) // material above the edge: wall faces down
+            quad(gridPt(i3, j3, thick/2), gridPt(i3, j3, -thick/2),
+                 gridPt(iE+1, j3, -thick/2), gridPt(iE+1, j3, thick/2), 0);
+          else
+            quad(gridPt(i3, j3, thick/2), gridPt(iE+1, j3, thick/2),
+                 gridPt(iE+1, j3, -thick/2), gridPt(i3, j3, -thick/2), 0);
+          i3 = iE + 1;
+        }
+      }
+      // walls along vertical grid lines
+      for (var i4 = 0; i4 <= nx; i4++){
+        var j4 = 0;
+        while (j4 < ny){
+          var left = i4 > 0 ? inside[j4][i4-1] : 0;
+          var right = i4 < nx ? inside[j4][i4] : 0;
+          if (left === right){ j4++; continue; }
+          var jE = j4;
+          while (jE + 1 < ny){
+            var l2 = i4 > 0 ? inside[jE+1][i4-1] : 0;
+            var r2 = i4 < nx ? inside[jE+1][i4] : 0;
+            if (l2 !== left || r2 !== right) break;
+            jE++;
+          }
+          if (right) // material right of edge: wall faces left (-theta)
+            quad(gridPt(i4, j4, thick/2), gridPt(i4, jE+1, thick/2),
+                 gridPt(i4, jE+1, -thick/2), gridPt(i4, j4, -thick/2), 0);
+          else
+            quad(gridPt(i4, j4, thick/2), gridPt(i4, j4, -thick/2),
+                 gridPt(i4, jE+1, -thick/2), gridPt(i4, jE+1, thick/2), 0);
+          j4 = jE + 1;
+        }
+      }
+    }
+  });
+  // crescent bands in the second colour, sitting on the outer surface
+  var hThick = Math.max(inp.hilalThick || 0, 1);
+  model.hilals.bands.forEach(function(band){
+    var sA = Math.max(band.s - inp.hilalWidth / 2, 0);
+    var sB = Math.min(band.s + inp.hilalWidth / 2, model.slantTotal);
+    var seg = 160;
+    function bandPt(k, s, off){
+      return vIdx(point(N * k / seg, s, off));
+    }
+    for (var k = 0; k < seg; k++){
+      var o0 = thick/2, o1 = thick/2 + hThick;
+      quad(bandPt(k, sA, o1), bandPt(k+1, sA, o1), bandPt(k+1, sB, o1), bandPt(k, sB, o1), 1);
+      quad(bandPt(k, sA, o0), bandPt(k, sB, o0), bandPt(k+1, sB, o0), bandPt(k+1, sA, o0), 1);
+      quad(bandPt(k, sA, o1), bandPt(k, sA, o0), bandPt(k+1, sA, o0), bandPt(k+1, sA, o1), 1);
+      quad(bandPt(k, sB, o1), bandPt(k+1, sB, o1), bandPt(k+1, sB, o0), bandPt(k, sB, o0), 1);
+    }
+  });
+  var vXml = verts.map(function(p){
+    return '<vertex x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) +
+           '" z="' + p[2].toFixed(1) + '"/>';
+  }).join("");
+  var tXml = tris.map(function(t){
+    return '<triangle v1="' + t[0] + '" v2="' + t[1] + '" v3="' + t[2] +
+           '" pid="1" p1="' + t[3] + '"/>';
+  }).join("");
+  var modelXml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<model unit="millimeter" xml:lang="en-US" ' +
+    'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">' +
+    '<resources>' +
+    '<basematerials id="1">' +
+    '<base name="pattern sheet" displaycolor="#B8C4CE"/>' +
+    '<base name="hilalat" displaycolor="#E86A17"/>' +
+    '</basematerials>' +
+    '<object id="2" type="model"><mesh><vertices>' + vXml +
+    '</vertices><triangles>' + tXml + '</triangles></mesh></object>' +
+    '</resources><build><item objectid="2"/></build></model>';
+  var enc = new TextEncoder();
+  var bytes = zipStore([
+    {name: "[Content_Types].xml", bytes: enc.encode(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')},
+    {name: "_rels/.rels", bytes: enc.encode(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},
+    {name: "3D/3dmodel.model", bytes: enc.encode(modelXml)}
+  ]);
+  return {bytes: bytes, entries: null, modelXml: modelXml, vertices: verts.length, triangles: tris.length};
+}
+function downloadBinary(name, bytes, mime){
+  var kb = Math.max(1, Math.round(bytes.length / 1024));
+  dlStatus("busy", "بيجهّز الملف <span class=\"num\">" + esc(name) + "</span> …");
+  setTimeout(function(){
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFileBase64 === "function"){
+        var bin = "", CH = 0x8000;
+        for (var i = 0; i < bytes.length; i += CH)
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+        var res = window.AndroidBridge.saveFileBase64(name, btoa(bin), mime);
+        if (res && String(res).indexOf("OK") === 0)
+          dlStatus("ok", "تمام، نزل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+            " كيلوبايت). هتلاقيه في <b>التنزيلات / فرد-عمود-النقشة على الموبايل</b>. افتحه على السوليد وشوف العمود بالألوان.");
+        else
+          dlStatus("err", "التنزيل فشل: " + esc(String(res).replace(/^ERR:?/, "")) + " — جرّب تاني.");
+        return;
+      }
+      var blob = new Blob([bytes], {type: mime});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      dlStatus("busy", "بدأ تنزيل الملف <span class=\"num\">" + esc(name) + "</span> (" + kb +
+        " كيلوبايت) في المتصفح، بس المتصفح ما بيأكدش إنه اتحفظ — اتأكد إنه ظهر في مجلد التنزيلات. " +
+        "لو ما نزلش لوحده، <a href=\"" + url + "\" download=\"" + esc(name) + "\">دوس هنا للتنزيل اليدوي</a>.");
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+    } catch (err){
+      dlStatus("err", "التنزيل فشل: " + esc(err && err.message ? err.message : String(err)) + " — جرّب تاني.");
+    }
+  }, 30);
+}
+function exportModel3d(){
+  var model = currentModel; if (!model || model.errors.length) return;
+  dlStatus("busy", "بنبني نموذج العمود ثلاثي الأبعاد، استنى ثواني…");
+  setTimeout(function(){
+    try {
+      var out = buildModel3mf(model);
+      if (typeof CompressionStream !== "undefined"){
+        var enc2 = new TextEncoder();
+        var raw = enc2.encode(out.modelXml);
+        var stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+        new Response(stream).arrayBuffer().then(function(buf){
+          var entries = [
+            {name: "[Content_Types].xml", bytes: enc2.encode(
+              '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+              '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+              '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')},
+            {name: "_rels/.rels", bytes: enc2.encode(
+              '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+              '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},
+            {name: "3D/3dmodel.model", bytes: raw, data: new Uint8Array(buf)}
+          ];
+          downloadBinary("column-3d-v3.5.3mf", zipStore(entries), "model/3mf");
+        }).catch(function(){
+          downloadBinary("column-3d-v3.5.3mf", out.bytes, "model/3mf");
+        });
+      } else {
+        downloadBinary("column-3d-v3.5.3mf", out.bytes, "model/3mf");
+      }
+    } catch (err){
+      dlStatus("err", "ما عرفناش نبني النموذج: " + esc(err && err.message ? err.message : String(err)));
+    }
+  }, 30);
+}
+
 /* ===== export builders (ASCII filenames, no person names) ===== */
 function exportTrialDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5630,7 +5995,7 @@ function exportTrialDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, 0));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "TRIAL PANEL " + pieceId(ring, 0) + " - CUT AND ROLL THIS ONE FIRST - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-1-1-trial-v3.4.dxf", dxfDocument(s), "application/dxf");
+  download("panel-1-1-trial-v3.5.dxf", dxfDocument(s), "application/dxf");
 }
 function exportTrialHilalDxf(){
   var model = currentModel; if (!model || model.errors.length || !model.hilals.pieces.length) return;
@@ -5640,7 +6005,7 @@ function exportTrialHilalDxf(){
   s += dxfPoly(pc.band.poly, "CUT", true, mg, mg);
   s += dxfLabel(mg + pc.band.labelPt[0], mg + pc.band.labelPt[1], 24, pc.id);
   s += dxfText(mg, mg + pc.band.bboxH + 40, 40, "TRIAL HILALA " + pc.id + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - TRY THIS ONE FIRST", "MARK");
-  download("hilala-trial-v3.4.dxf", dxfDocument(s), "application/dxf");
+  download("hilala-trial-v3.5.dxf", dxfDocument(s), "application/dxf");
 }
 function exportPieceDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5649,7 +6014,7 @@ function exportPieceDxf(){
   var s = dxfPoly([[0,0],[model.inp.sheetL,0],[model.inp.sheetL,model.inp.sheetW],[0,model.inp.sheetW]], "SHEET", true, 0, 0);
   s += pieceEntities(g, mg, mg, pieceId(ring, selPiece));
   s += dxfText(mg, mg + g.bboxH + 25, 40, "PANEL " + pieceId(ring, selPiece) + " - DORIA " + (ring.idx+1) + " PIECE " + (selPiece+1) + " OF " + ring.nPieces + " - GAP " + model.inp.gap + "MM", "MARK");
-  download("panel-" + pieceId(ring, selPiece) + "-v3.4.dxf", dxfDocument(s), "application/dxf");
+  download("panel-" + pieceId(ring, selPiece) + "-v3.5.dxf", dxfDocument(s), "application/dxf");
 }
 function exportAllDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5665,7 +6030,7 @@ function exportAllDxf(){
     s += pieceEntities(g, ox + mg, oy + mg, pieceId(it.ring, it.p));
     s += dxfText(ox + mg, oy + inp.sheetW - mg - 55, 45, "SHEET " + (idx+1) + " - PANEL " + pieceId(it.ring, it.p) + " - DORIA " + (it.ring.idx+1) + " PIECE " + (it.p+1) + " OF " + it.ring.nPieces, "MARK");
   });
-  download("panels-all-v3.4.dxf", dxfDocument(s), "application/dxf");
+  download("panels-all-v3.5.dxf", dxfDocument(s), "application/dxf");
 }
 function exportHilalDxf(){
   var model = currentModel; if (!model || model.errors.length) return;
@@ -5682,7 +6047,7 @@ function exportHilalDxf(){
     });
     s += dxfText(ox + inp.margin, oy + inp.sheetW + 40, 50, "HILALAT SHEET " + (idx+1) + " OF " + hil.sheets.length + " - " + inp.hilalThick + "MM - WIDTH " + inp.hilalWidth + "MM - " + sheet.length + " PIECES", "MARK");
   });
-  download("hilalat-" + inp.hilalThick + "mm-v3.4.dxf", dxfDocument(s), "application/dxf");
+  download("hilalat-" + inp.hilalThick + "mm-v3.5.dxf", dxfDocument(s), "application/dxf");
 }
 function svgForPieces(model, list){
   var inp = model.inp, mg = inp.margin;
@@ -5706,21 +6071,22 @@ function svgForPieces(model, list){
 function exportPieceSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var ring = model.rings[selRing];
-  download("panel-" + pieceId(ring, selPiece) + "-v3.4.svg",
+  download("panel-" + pieceId(ring, selPiece) + "-v3.5.svg",
     svgForPieces(model, [{ring: ring, p: selPiece}]), "image/svg+xml");
 }
 function exportAllSvg(){
   var model = currentModel; if (!model || model.errors.length) return;
   var list = [];
   model.rings.forEach(function(ring){ for (var p = 0; p < ring.nPieces; p++) list.push({ring: ring, p: p}); });
-  download("panels-all-v3.4.svg", svgForPieces(model, list), "image/svg+xml");
+  download("panels-all-v3.5.svg", svgForPieces(model, list), "image/svg+xml");
 }
 function exportCsv(){
   var model = currentModel; if (!model || model.errors.length) return;
   var inp = model.inp, lines = [];
-  lines.push("قائمة قص عمود النقشة v3.4");
+  lines.push("قائمة قص عمود النقشة v3.5");
   lines.push("تحذير,جرّب لوحة واحدة وهلالة واحدة قبل القص الكامل");
   lines.push("قطر تحت (مم)," + inp.dBot + ",قطر فوق (مم)," + inp.dTop + " (مش مؤكد),الطول على المحور (مم)," + inp.len + ",زاوية ميل العمود عن الرأسي (درجة)," + inp.tilt + ",ميل جوانب المخروط (درجة)," + model.taperDeg.toFixed(2));
+  lines.push("ارتفاع الدورية المطلوب (مم)," + inp.ringH + ",ارتفاعات الدوريات الفعلية (مم)," + model.ringHeights.map(function(h){ return Math.round(h); }).join(" / "));
   lines.push("سمك صاج النقشة (مم)," + inp.thick + " (مش مؤكد),اللوح (مم)," + inp.sheetL + "x" + inp.sheetW + ",الفاصل بين اللوحات (مم)," + inp.gap + ",طريقة الفرد," + (inp.method === "sector" ? "قطاع دائري" : "شبه منحرف"));
   lines.push("");
   lines.push("رقم اللوح,رقم اللوحة,الدورية,القطعة,قطر تحت خط منتصف (مم),قطر فوق خط منتصف (مم),قوس تحت (مم),قوس فوق (مم),طول اللوحة (مم),المقاس الخارجي للوحة (مم)");
@@ -5743,14 +6109,14 @@ function exportCsv(){
   model.hilals.pieces.forEach(function(pc){
     lines.push([pc.id, "H" + pc.band.no, pc.band.where, pc.band.D.toFixed(1), pc.band.arc.toFixed(1), inp.hilalWidth, pc.sheet].join(","));
   });
-  download("cut-list-v3.4.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  download("cut-list-v3.5.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
 }
 
 
-/* ===== v3.4 init ===== */
+/* ===== v3.5 init ===== */
 var debounce = null;
 function scheduleRender(){ clearTimeout(debounce); debounce = setTimeout(renderAll, 100); }
-["dBot","dTop","len","tilt","thick","diaType","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
+["dBot","dTop","len","tilt","ringH","thick","diaType","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
   .forEach(function(id){
     $(id).addEventListener("input", function(){ if (["dBot","dTop","len","tilt"].indexOf(id) >= 0) exampleMode = false; scheduleRender(); });
     $(id).addEventListener("change", scheduleRender);
@@ -5794,6 +6160,7 @@ $("dlPieceDxf").addEventListener("click", exportPieceDxf);
 $("dlPieceSvg").addEventListener("click", exportPieceSvg);
 $("dlAllSvg").addEventListener("click", exportAllSvg);
 $("dlCsv").addEventListener("click", exportCsv);
+$("dlModel3d").addEventListener("click", exportModel3d);
 $("importBtn").addEventListener("click", function(){ $("patternFile").click(); });
 $("resetPatternBtn").addEventListener("click", function(){
   importedTile = null; $("resetPatternBtn").disabled = true;
@@ -5823,7 +6190,7 @@ function setExample(){
   $("dTop").value = "60"; $("unit-dTop").value = "cm"; $("unit-dTop").dataset.prev = "cm";
   $("len").value = "6"; $("unit-len").value = "m"; $("unit-len").dataset.prev = "m";
   $("tilt").value = "0";
-  var defaults = {thick:3, sheetW:1500, sheetL:3000, margin:20, overlap:0, frame:0, unitTarget:600,
+  var defaults = {ringH:147, thick:3, sheetW:1500, sheetL:3000, margin:15, overlap:0, frame:0, unitTarget:600,
                   repeatsAround:0, gap:5, hilalWidth:40, hilalLen:350, hilalThick:3};
   Object.keys(defaults).forEach(function(id){ $(id).value = defaults[id]; });
   $("diaType").value = "outer";
@@ -5850,7 +6217,7 @@ $("resetBtn").addEventListener("click", function(){
   if (!raw){ exampleMode = true; return; }
   try {
     var st = JSON.parse(raw);
-    ["dBot","dTop","len","tilt","thick","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
+    ["dBot","dTop","len","tilt","ringH","thick","sheetW","sheetL","margin","overlap","frame","unitTarget","repeatsAround","gap","hilalWidth","hilalLen","hilalThick"]
       .forEach(function(id){ if (st[id] != null) $(id).value = st[id]; });
     ["dBot","dTop","len"].forEach(function(id){
       if (st["unit-" + id]){ $("unit-" + id).value = st["unit-" + id]; $("unit-" + id).dataset.prev = st["unit-" + id]; }
